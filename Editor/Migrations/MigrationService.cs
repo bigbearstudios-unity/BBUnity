@@ -38,7 +38,7 @@ namespace BBUnity.Editor.Migrations {
             return new MigrationService(created);
         }
 
-        /// <summary>Every migration in the editor assemblies (test assemblies are left out), ordered by id.</summary>
+        /// <summary>Every migration in the editor assemblies (test assemblies are left out), in the order of <see cref="MigrationIdComparer"/>.</summary>
         public static List<IMigration> FindAll() {
             var result = new List<IMigration>();
             foreach (var type in TypeCache.GetTypesDerivedFrom<IMigration>()) {
@@ -47,7 +47,7 @@ namespace BBUnity.Editor.Migrations {
                 if (assembly.EndsWith(".Tests", StringComparison.Ordinal) || assembly.EndsWith(".TestSupport", StringComparison.Ordinal)) continue;
                 result.Add((IMigration)Activator.CreateInstance(type));
             }
-            result.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            result.Sort((a, b) => MigrationIdComparer.Default.Compare(a.Id, b.Id));
             return result;
         }
 

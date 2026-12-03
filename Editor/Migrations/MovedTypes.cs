@@ -82,6 +82,8 @@ namespace BBUnity.Editor.Migrations {
     /// </summary>
     public sealed class MovedTypeMigration : IMigration {
 
+        internal const string IdPrefix = "bbunity.moved-types.";
+
         private static readonly string[] Extensions = { ".asset", ".prefab", ".unity" };
 
         private readonly IReadOnlyList<MovedTypeEntry> _moves;
@@ -98,7 +100,7 @@ namespace BBUnity.Editor.Migrations {
             get {
                 var hash = StableHash.Empty;
                 foreach (var move in _moves) hash = StableHash.Combine(hash, StableHash.Hash(move.OldText + "=>" + move.NewText));
-                return "bbunity.moved-types." + hash.ToString("x16");
+                return IdPrefix + hash.ToString("x16");
             }
         }
 
