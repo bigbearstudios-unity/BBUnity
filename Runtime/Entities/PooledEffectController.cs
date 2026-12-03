@@ -58,7 +58,7 @@ namespace BBUnity.Entities {
             return Spawn(name, reference.Prefab, reference.Position.position);
         }
 
-        public GameObject InstantiateEffect(string name, Vector3 position) {
+        public GameObject InstantiateEffectAt(string name, Vector3 position) {
             if (!_internalEffects.TryGetValue(name, out EffectReference reference)) {
                 Game.Log.Error(Channel, "PooledEffectController on '{0}' has no registered effect named '{1}'.", gameObject.name, name);
                 return null;

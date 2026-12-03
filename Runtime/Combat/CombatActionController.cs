@@ -127,9 +127,9 @@ namespace BBUnity.Combat {
         /// <summary>
         /// Uses an action with no mount (an item's potion, a status effect's explosion, a boss phase): spends its costs and starts its cooldown, then
         /// starts its delivery from the entity itself, or, with none, applies the action to <paramref name="target"/> (the entity itself when null). False,
-        /// changing nothing, when the action cannot be used.
+        /// changing nothing, when the action cannot be used. Not named PerformAction: Unity cannot call an overloaded method from an animation event.
         /// </summary>
-        public bool PerformAction(CombatActionDefinition action, EntityModel target = null, float? distance = null) {
+        public bool UseAction(CombatActionDefinition action, EntityModel target = null, float? distance = null) {
             var actions = Actions;
             if (actions == null || action == null || !actions.TryUse(action, distance)) return false;
 

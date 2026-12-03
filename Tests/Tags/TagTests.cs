@@ -43,7 +43,11 @@ namespace BBUnity.Tags.Tests {
         }
 
         private static void Set(object target, string field, object value) {
-            target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+            // Reflection does not return a base class's private fields from a derived type, so walk up.
+            FieldInfo info = null;
+            for (var type = target.GetType(); info == null && type != null; type = type.BaseType)
+                info = type.GetField(field, BindingFlags.Instance | BindingFlags.NonPublic);
+            info.SetValue(target, value);
         }
 
         private TagState State(UniqueId? owner = null) {
