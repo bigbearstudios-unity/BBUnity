@@ -18,10 +18,10 @@ See [`/Documentation`](Documentation) for per-namespace documentation — e.g.
   (`BBUnity.Audio.SoundDefinition` → `BBUnity/Audio/Sound Definition`).
 - **ScriptableObject concepts.** A `…Settings` asset configures a system (`BBUnitySettings`,
   `BootSettings`). A `…Definition` asset is data that defines a thing, or a reusable block a thing is
-  defined from (`SoundDefinition`, `CombatantDefinition`, `EntityCapabilityDefinition`).
+  defined from (`SoundDefinition`, `DamageProfileDefinition`, `EntityCapabilityDefinition`).
 - **Events** are named for what happened, in the past tense, with no `On` prefix (`Hit`, `StateChanged`). `On…` is for the method that raises or handles one.
 - **Spelling** is American in code, comments and docs (`Initialize`, `PoolBehavior`, `Specialized`).
-- **Enums** are singular (`ReductionKind`), plural only when `[Flags]`.
+- **Enums** are singular (`ResistanceKind`), plural only when `[Flags]`.
 - **Exceptions** end in `Exception`; helper statics are nouns (`Validator`, `GameObjectFactory`).
 - **Support** (`BBUnity.Support.*`) is game-agnostic infrastructure — conversion, validation, scenes.
   **Vendor** (`BBUnity.Vendor.*`) is integration with third-party packages (Cinemachine), each in

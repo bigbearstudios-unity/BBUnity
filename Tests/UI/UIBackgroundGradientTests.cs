@@ -2,7 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 using BBUnity.UI.Components;
 
 namespace BBUnity.UI.Tests {

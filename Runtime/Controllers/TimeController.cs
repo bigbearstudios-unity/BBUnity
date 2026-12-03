@@ -8,8 +8,8 @@ namespace BBUnity.Controllers {
     /// The single owner of Time.timeScale — anything that wants time to run faster or slower (a
     /// hit-stop on an enemy, a slow-motion finisher, a game-wide speed-up, ...) asks this instead
     /// of writing Time.timeScale itself, so two systems can never fight over it or leave it stuck
-    /// at a stray value. Lives next to SessionController and is reached through
-    /// SessionController.Current.TimeController (added automatically if the scene doesn't have
+    /// at a stray value. Lives with the game root and is reached through
+    /// Game.Time (added automatically if the scene doesn't have
     /// one — see SessionController.Awake).
     ///
     /// Every request is a *timed modifier*: a scale and how long it lasts, measured in real
@@ -45,6 +45,7 @@ namespace BBUnity.Controllers {
 
         private float _baseTimeScale = 1f;
         private int _nextId = 1;
+        private bool _paused;
 
         /// <summary>
         /// The speed the game runs at when no modifier is active — 1 for normal speed. Cumulative
@@ -55,6 +56,18 @@ namespace BBUnity.Controllers {
             get { return _baseTimeScale; }
             set {
                 _baseTimeScale = Mathf.Clamp(value, 0f, MaxTimeScale);
+                Apply();
+            }
+        }
+
+        /// <summary>
+        /// True while the game is paused. Held by the PauseService, and it beats every modifier and BaseTimeScale: a hit
+        /// stop that starts or ends during a pause neither releases nor changes it.
+        /// </summary>
+        public bool Paused {
+            get { return _paused; }
+            set {
+                _paused = value;
                 Apply();
             }
         }
@@ -154,6 +167,8 @@ namespace BBUnity.Controllers {
         }
 
         private float Resolve() {
+            if (_paused) { return 0f; }
+
             for (int i = _modifiers.Count - 1; i >= 0; i--) {
                 if (!_modifiers[i].Cumulative) { return _modifiers[i].Scale; }
             }

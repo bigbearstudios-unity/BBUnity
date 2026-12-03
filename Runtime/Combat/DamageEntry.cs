@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 using BBUnity.Magnitudes;
 using BBUnity.Statistics;
 
@@ -7,27 +6,29 @@ namespace BBUnity.Combat {
 
     /// <summary>
     /// One "damage this statistic, using this damage type" entry on an Attack — pick the target
-    /// statistic, then a DamageValue (Static Damage / Static Range Damage / Statistic Damage /
-    /// Statistic Percentage Damage), then whatever values that type needs. An Attack can carry any
+    /// statistic, then a Magnitude (Static / Range / Statistic /
+    /// Statistic Percentage), then whatever values that type needs. An Attack can carry any
     /// number of these, so a single attack can damage Health, Poise, or any future statistic, all
     /// from the same list rather than a fixed field per known statistic.
     /// </summary>
     [System.Serializable]
     public class DamageEntry {
 
-        [SerializeField]
-        [FormerlySerializedAs("_targetAttribute")]
-        private StatisticTypeReference _targetStatistic;
+        [SerializeField, Tooltip("The resource this entry damages (Health, Poise).")]
+        private ResourceStatisticDefinition _target;
 
         [SerializeReference]
-        private DamageValue _damageValue;
+        private Magnitude _damageValue;
 
-        public System.Type TargetStatisticType {
-            get { return _targetStatistic?.ResolveType(); }
+        public ResourceStatisticDefinition Target => _target;
+
+        /// <summary>The damage resolved for the attacker described by <paramref name="context"/>; 0 with no value set.</summary>
+        public float ResolveAmount(in MagnitudeContext context) {
+            return _damageValue != null ? _damageValue.ResolveFloat(context) : 0f;
         }
 
-        public int ResolveAmount(StatisticController attacker) {
-            return _damageValue?.Resolve(attacker) ?? 0;
+        public float ResolveAmount(StatisticController attacker) {
+            return _damageValue != null ? _damageValue.ResolveFloat(new MagnitudeContext(attacker, attacker != null ? attacker.Model : null)) : 0f;
         }
     }
 }

@@ -10,7 +10,7 @@ namespace BBUnity.Editor {
     /// Unity's default array "+" and "Duplicate Array Element" clone a new element from the
     /// previous one — for plain fields (int, string, ObjectReference, ...) that's a normal value
     /// copy, but for a [SerializeReference] field nested anywhere inside that element (e.g.
-    /// DamageEntry.DamageValue, ReductionEntry.Reduction) it clones the *managed reference id*
+    /// DamageEntry.Magnitude, ReductionEntry.Reduction) it clones the *managed reference id*
     /// rather than the object, so the two elements end up editing the exact same underlying
     /// instance.
     ///

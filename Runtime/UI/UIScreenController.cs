@@ -18,6 +18,8 @@ namespace BBUnity.UI {
     [AddComponentMenu("BBUnity/UI/UI Screen Controller")]
     public class UIScreenController : MonoBehaviour {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("UI");
+
         [SerializeField]
         private List<UIScreenEntry> _screens = new List<UIScreenEntry>();
 
@@ -35,7 +37,7 @@ namespace BBUnity.UI {
                 if (entry.Name == name) { return entry.Screen; }
             }
 
-            Debug.LogWarning($"UIScreenController on '{gameObject.name}' has no screen named '{name}'.", this);
+            Game.Log.Warning(Channel, "UIScreenController on '{0}' has no screen named '{1}'.", gameObject.name, name);
             return null;
         }
 

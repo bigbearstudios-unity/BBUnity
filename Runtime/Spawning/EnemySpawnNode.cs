@@ -1,4 +1,5 @@
 using UnityEngine;
+using BBUnity.Identity;
 using UnityEngine.SceneManagement;
 
 namespace BBUnity.Spawning {
@@ -17,7 +18,9 @@ namespace BBUnity.Spawning {
     /// This is a deliberately simple first version — it spawns on level start and nothing else.
     /// </summary>
     [AddComponentMenu("BBUnity/Spawning/Enemy Spawn Node")]
-    public class EnemySpawnNode : MonoBehaviour {
+    public class EnemySpawnNode : UniqueBehaviour {
+
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("Spawning");
 
         // Gap left between the enemy's feet and the ground, so it doesn't start overlapping it.
         private const float GroundClearance = 0.01f;
@@ -56,7 +59,7 @@ namespace BBUnity.Spawning {
             if (_spawned != null) { return _spawned; }
 
             if (_enemy == null) {
-                Debug.LogWarning($"EnemySpawnNode '{gameObject.name}' has no Enemy picked — nothing was spawned.", this);
+                Game.Log.Warning(Channel, "EnemySpawnNode '{0}' has no Enemy picked — nothing was spawned.", gameObject.name);
                 return null;
             }
 
@@ -75,7 +78,7 @@ namespace BBUnity.Spawning {
         private void PlaceOnGround(GameObject instance) {
             Collider2D body = FindBodyCollider(instance);
             if (body == null) {
-                Debug.LogWarning($"EnemySpawnNode '{gameObject.name}': '{instance.name}' has no Collider2D to rest on the ground — it was left at the node.", this);
+                Game.Log.Warning(Channel, "EnemySpawnNode '{0}': '{1}' has no Collider2D to rest on the ground — it was left at the node.", gameObject.name, instance.name);
                 return;
             }
 
@@ -100,7 +103,7 @@ namespace BBUnity.Spawning {
                 return;
             }
 
-            Debug.LogWarning($"EnemySpawnNode '{gameObject.name}' found no ground within {_maxGroundDistance} units below it — '{instance.name}' was left at the node.", this);
+            Game.Log.Warning(Channel, "EnemySpawnNode '{0}' found no ground within {1} units below it — '{2}' was left at the node.", gameObject.name, _maxGroundDistance, instance.name);
         }
 
         // The collider whose bottom marks the enemy's feet: the one on its root (a character's

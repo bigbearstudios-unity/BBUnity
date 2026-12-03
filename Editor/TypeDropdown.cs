@@ -37,12 +37,31 @@ namespace BBUnity.Editor {
             var root = new AdvancedDropdownItem(_title);
 
             foreach (Type type in _types) {
+                if (IsTestOnly(type)) continue;
                 var leaf = new AdvancedDropdownItem(BuildLabel(type));
                 root.AddChild(leaf);
                 _itemTypes[leaf] = type;
             }
 
             return root;
+        }
+
+        private static readonly Dictionary<Assembly, bool> s_testAssemblies = new Dictionary<Assembly, bool>();
+
+        /// <summary>
+        /// True for a type that lives in a test assembly (one that references NUnit): test fixtures such as an "anywhere" trait are
+        /// real classes, but an author must never be offered them.
+        /// </summary>
+        internal static bool IsTestOnly(Type type) {
+            var assembly = type.Assembly;
+            if (!s_testAssemblies.TryGetValue(assembly, out var isTest)) {
+                isTest = false;
+                foreach (var reference in assembly.GetReferencedAssemblies()) {
+                    if (reference.Name == "nunit.framework") { isTest = true; break; }
+                }
+                s_testAssemblies[assembly] = isTest;
+            }
+            return isTest;
         }
 
         // Internal (not private): StateControllerEditor reuses this so a state's label in the

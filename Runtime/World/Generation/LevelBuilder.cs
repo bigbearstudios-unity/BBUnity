@@ -16,6 +16,8 @@ namespace BBUnity.World.Generation {
     /// </summary>
     public static class LevelBuilder {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("World");
+
         public static GeneratedLevelRoot Build(GenerationResult result, GridToWorld mapping, string templateName, Transform parent = null, IElementInstantiator instantiator = null, ILevelLayerBuilder layerBuilder = null) {
             instantiator = instantiator ?? new RuntimeElementInstantiator();
 
@@ -49,7 +51,7 @@ namespace BBUnity.World.Generation {
             foreach (PlacementRecord placement in result.Placements) {
                 var element = placement.Placeable as LevelElementDefinition;
                 if (element == null || element.Prefab == null) {
-                    Debug.LogWarning($"LevelBuilder skipped '{placement.Placeable?.DisplayName}' — it is not a Level Element with a prefab.");
+                    Game.Log.Warning(Channel, "LevelBuilder skipped '{0}' — it is not a Level Element with a prefab.", placement.Placeable?.DisplayName);
                     continue;
                 }
 

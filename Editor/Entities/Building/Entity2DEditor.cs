@@ -49,7 +49,7 @@ namespace BBUnity.Editor.Entities.Building {
                 var menu = new GenericMenu();
                 foreach (EntityDefinition definition in definitions) {
                     EntityDefinition captured = definition;
-                    menu.AddItem(new GUIContent(definition.DisplayName), definition == Target.SourceDefinition, () => {
+                    menu.AddItem(new GUIContent(definition.Name), definition == Target.SourceDefinition, () => {
                         Target.SourceDefinition = captured;
                         EditorUtility.SetDirty(Target);
                         Refresh();
@@ -80,8 +80,8 @@ namespace BBUnity.Editor.Entities.Building {
         private void Refresh() {
             EntityDefinition selected = Target.SourceDefinition;
 
-            _definitionPicker.Text = selected != null ? selected.DisplayName : "(choose Entity Type)";
-            _buildButton.text = selected != null ? $"Build '{selected.DisplayName}'" : "Build";
+            _definitionPicker.Text = selected != null ? selected.Name : "(choose Entity Type)";
+            _buildButton.text = selected != null ? $"Build '{selected.Name}'" : "Build";
             _buildButton.SetEnabled(selected != null);
 
             _slots.Clear();
@@ -98,7 +98,7 @@ namespace BBUnity.Editor.Entities.Building {
             _slots.Add(InspectorElements.CreateHeading("Game-Specific Pieces Still Needed"));
 
             foreach (SubclassSlot slot in pending) {
-                _slots.Add(CreateSubclassSlot(slot, definition.DisplayName));
+                _slots.Add(CreateSubclassSlot(slot, definition.Name));
             }
         }
 
@@ -145,7 +145,7 @@ namespace BBUnity.Editor.Entities.Building {
             return AssetDatabase.FindAssets("t:EntityDefinition")
                 .Select(guid => AssetDatabase.LoadAssetAtPath<EntityDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(definition => definition != null)
-                .OrderBy(definition => definition.DisplayName)
+                .OrderBy(definition => definition.Name)
                 .ToList();
         }
     }

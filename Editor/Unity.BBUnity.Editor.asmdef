@@ -2,12 +2,15 @@
     "name": "Unity.BBUnity.Editor",
     "rootNamespace": "",
     "references": [
+        "Unity.BBUnity.Foundation",
         "Unity.BBUnity",
         "Unity.BBUnity.Generation",
         "Unity.BBUnity.Platformer",
         "Unity.BBUnity.2D",
         "Unity.TextMeshPro",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
     ],
     "includePlatforms": [
         "Editor"

@@ -72,6 +72,28 @@ namespace BBUnity.Editor.Toolkit {
             return label;
         }
 
+        /// <summary>
+        /// The left space a box needs around PropertyFields so a foldout's arrow, which Unity draws left of its content, stays inside the box.
+        /// Every box that holds fields uses <see cref="CreateFieldBox"/>; a card's body uses the same value.
+        /// </summary>
+        public const float FieldIndent = 18f;
+
+        /// <summary>A boxed area for PropertyFields: <see cref="CreateBox"/> with the left space foldout arrows need.</summary>
+        public static VisualElement CreateFieldBox() {
+            var box = CreateBox();
+            box.style.paddingLeft = FieldIndent;
+            return box;
+        }
+
+        /// <summary>A dim one-line note for an empty section ("No traits. Add one...").</summary>
+        public static Label CreateHint(string text) {
+            var label = new Label(text);
+            label.style.opacity = 0.6f;
+            label.style.marginLeft = 4;
+            label.style.marginBottom = 4;
+            return label;
+        }
+
         public static VisualElement CreateBox() {
             var box = new VisualElement();
             Color border = new Color(0.5f, 0.5f, 0.5f, 0.4f);

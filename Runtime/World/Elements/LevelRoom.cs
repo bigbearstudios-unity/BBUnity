@@ -1,10 +1,11 @@
 using UnityEngine;
+using BBUnity.Identity;
 
 namespace BBUnity.World.Elements {
 
     /// <summary>A room of a generated level: its area in the world and what kind of room it is.</summary>
     [AddComponentMenu("BBUnity/World/Elements/Level Room")]
-    public class LevelRoom : MonoBehaviour {
+    public class LevelRoom : UniqueBehaviour {
 
         [SerializeField]
         private int _roomId;

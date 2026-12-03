@@ -58,6 +58,22 @@ namespace BBUnity.Platformer.Generation.Tests {
             return new PlatformerGenerationParameters(PlatformerMovementProfile.Default, _solid, _platform, _startRoom, _exitRoom, _spawn, _exit);
         }
 
+        // A wall three cells high is above a plain jump (2.84) and below a double jump.
+        [Test]
+        public void ADoubleJumpReachesALedgeAPlainJumpCannot() {
+            GridLayer layer = CreateFloor();
+            layer.Fill(new RectInt(20, 1, 20, 4), _solid);
+            var ledge = new RectInt(20, 5, 20, 1);
+
+            var plain = new PlatformerReachability(layer, PlatformerMovementProfile.Default);
+            var doubled = new PlatformerReachability(layer, PlatformerMovementProfile.Default.With(
+                new ReachContribution { AirJumps = 1, AirJumpScale = 1f }, 1f));
+            var start = new[] { new Vector2Int(2, 1) };
+
+            Assert.IsFalse(PlatformerReachability.AnyIn(plain.ReachableFrom(start), ledge));
+            Assert.IsTrue(PlatformerReachability.AnyIn(doubled.ReachableFrom(start), ledge));
+        }
+
         [Test]
         public void Profile_DerivesJumpHeightAndDistance() {
             PlatformerMovementProfile profile = PlatformerMovementProfile.Default;

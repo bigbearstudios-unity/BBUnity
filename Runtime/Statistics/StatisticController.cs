@@ -1,128 +1,90 @@
-
 using UnityEngine;
-using UnityEngine.Serialization;
-
-using System.Collections.Generic;
 using BBUnity.Entities;
-using BBUnity.Statistics.Base;
-
+using BBUnity.Tags;
 
 namespace BBUnity.Statistics {
 
     /// <summary>
-    /// Controller for all statistics. Statistics are added at edit time via the "Add Statistic"
-    /// button in the inspector (see StatisticControllerEditor) rather than declared as
-    /// individual [SerializeField] fields on a subclass — each entry is an EntityStatistic
-    /// boxing one of the BBUnity.Statistics.Specialized types (Health, Mana, Poise, ...).
-    ///
-    /// See <see cref="BBUnity.Input.InputController"/> for the rationale behind
-    /// this execution order value and an important caveat about it not being inherited by
-    /// concrete subclasses (e.g. StatisticCombatController).
+    /// The scene's way into an entity's statistics. The statistics themselves live in the entity's model
+    /// (<see cref="EntityModel.Statistics"/>), built from its definition; this component finds the model through the
+    /// <see cref="Entity"/> on the same GameObject and reads it, so game code and combat ask one place. It holds no
+    /// statistics of its own and does not tick them (the model ticks itself).
+    /// <para>
+    /// With no <see cref="Entity"/>, or no running session, there is no model and every read gives zero or nothing.
+    /// </para>
+    /// See <see cref="BBUnity.Input.InputController"/> for the rationale behind this execution order value and an
+    /// important caveat about it not being inherited by concrete subclasses (e.g. DamageController).
     /// </summary>
     [AddComponentMenu("BBUnity/Statistics/Statistic Controller")]
     [DefaultExecutionOrder(10)]
     public class StatisticController : EntityController {
 
-        [SerializeReference]
-        [FormerlySerializedAs("_entityAttributes")]
-        private List<EntityStatistic> _entityStatistics = new List<EntityStatistic>();
+        private Entity _entity;
 
-        // Virtual so a subclass that layers more statistics in before anything reads them (see
-        // StatisticCombatController's Definition) can do so in Awake, ahead of every other
-        // component's Start.
         protected virtual void Awake() { }
 
-        protected virtual void Start() {
-            foreach (EntityStatistic statistic in _entityStatistics) {
-                statistic.Start();
+        /// <summary>The entity this controller reads, or null if the GameObject has none.</summary>
+        public Entity Entity {
+            get {
+                if (_entity == null) _entity = GetComponent<Entity>();
+                return _entity;
             }
         }
 
-        protected virtual void Update() {
-            float deltaTime = Time.deltaTime;
-
-            foreach (EntityStatistic statistic in _entityStatistics) {
-                statistic.Tick(deltaTime);
+        /// <summary>The entity's model, created now if it is due and not yet made. Null with no entity or no session.</summary>
+        public EntityModel Model {
+            get {
+                var entity = Entity;
+                return entity != null ? entity.EnsureModel() : null;
             }
         }
 
-        /// <summary>
-        /// Looks up the registered statistic of type T (e.g. HealthValue) — used by
-        /// subclasses to expose a strongly-typed accessor (see BaseStatisticController.Health)
-        /// backed by this controller's list instead of a dedicated [SerializeField].
-        /// </summary>
-        public T GetStatistic<T>() where T : EntityStatistic {
-            foreach (EntityStatistic statistic in _entityStatistics) {
-                if (statistic is T typed) { return typed; }
+        /// <summary>The entity's statistics, or null when it has no model.</summary>
+        public StatisticState Statistics {
+            get {
+                var model = Model;
+                return model != null ? model.Statistics : null;
             }
-
-            return null;
         }
 
-        /// <summary>
-        /// Looks up an statistic by its Name — "Strength" for a generic statistic the designer
-        /// named in the Inspector, or "Health" etc. for a typed one. Null if there is none.
-        /// </summary>
-        public EntityStatistic Get(string name) {
-            foreach (EntityStatistic statistic in _entityStatistics) {
-                if (statistic.Name == name) { return statistic; }
+        /// <summary>The entity's tags, or null when it has no model.</summary>
+        public TagState Tags {
+            get {
+                var model = Model;
+                return model != null ? model.Tags : null;
             }
+        }
 
-            return null;
+        /// <summary>The entity's resource statistic for a definition, or null if it has none.</summary>
+        public ResourceStatistic Get(ResourceStatisticDefinition definition) {
+            var state = Statistics;
+            ResourceStatistic found;
+            return state != null && state.TryGet(definition, out found) ? found : null;
+        }
+
+        /// <summary>The entity's value statistic for a definition, or null if it has none.</summary>
+        public ValueStatistic Get(ValueStatisticDefinition definition) {
+            var state = Statistics;
+            ValueStatistic found;
+            return state != null && state.TryGet(definition, out found) ? found : null;
         }
 
         /// <summary>
-        /// Looks up the boxed value object by its own type — Get&lt;Mana&gt;() rather than
-        /// GetStatistic&lt;ManaValue&gt;().Value, and works for any statistic added later
-        /// without this controller needing a property for it. Null if there is none.
+        /// The statistic's number right now: a resource's current amount or a value statistic's final value. Zero if the
+        /// entity has no such statistic.
         /// </summary>
-        public TValue Get<TValue>() where TValue : class {
-            foreach (EntityStatistic statistic in _entityStatistics) {
-                if (statistic.BoxedValue is TValue typed) { return typed; }
+        public float ValueOf(StatisticDefinition definition) {
+            var resource = definition as ResourceStatisticDefinition;
+            if (resource != null) {
+                var statistic = Get(resource);
+                return statistic != null ? statistic.Current : 0f;
             }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Non-generic counterpart to GetStatistic&lt;T&gt;() — used by combat data (DamageValue/
-        /// Reduction) that only has a System.Type picked at edit time (see StatisticTypeReference),
-        /// not a compile-time type parameter.
-        /// </summary>
-        public EntityStatistic GetStatistic(System.Type statisticType) {
-            foreach (EntityStatistic statistic in _entityStatistics) {
-                if (statisticType.IsInstanceOfType(statistic)) { return statistic; }
+            var value = definition as ValueStatisticDefinition;
+            if (value != null) {
+                var statistic = Get(value);
+                return statistic != null ? statistic.Value : 0f;
             }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Registers an statistic at runtime — used by StatisticCombatController.Reset() to
-        /// auto-seed a mandatory Health entry, mirroring UnityPlayerInputController.Reset()'s
-        /// auto-seeded movement mapping.
-        /// </summary>
-        protected void AddStatistic(EntityStatistic statistic) {
-            _entityStatistics.Add(statistic);
-        }
-
-        /// <summary>
-        /// Registers the statistic unless one with the same Name is already present — so a
-        /// controller's own statistic always wins over one supplied by something shared (a
-        /// definition asset). Returns whether it was added.
-        /// </summary>
-        protected bool AddStatisticIfMissing(EntityStatistic statistic) {
-            if (statistic == null || Get(statistic.Name) != null) { return false; }
-
-            _entityStatistics.Add(statistic);
-            return true;
-        }
-
-        /// <summary>
-        /// Every registered statistic, in order — for editor tooling and tests.
-        /// </summary>
-        public IReadOnlyList<EntityStatistic> Statistics {
-            get { return _entityStatistics; }
+            return 0f;
         }
     }
 }

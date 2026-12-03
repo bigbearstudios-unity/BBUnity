@@ -2,7 +2,7 @@
 using NUnit.Framework;
 
 using BBUnity.Support.Validation;
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 namespace BBUnity.Support.Validation.Tests {
 

@@ -1,0 +1,17 @@
+{
+    "name": "Unity.BBUnity.Rpg",
+    "rootNamespace": "",
+    "references": [
+        "Unity.BBUnity.Foundation",
+        "Unity.BBUnity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

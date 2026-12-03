@@ -2,6 +2,7 @@
     "name": "Unity.BBUnity",
     "rootNamespace": "",
     "references": [
+        "Unity.BBUnity.Foundation",
         "Unity.BBUnity.Generation",
         "Unity.InputSystem",
         "Unity.TextMeshPro"

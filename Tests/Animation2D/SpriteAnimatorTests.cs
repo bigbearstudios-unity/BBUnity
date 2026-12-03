@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 using BBUnity.Animation2D;
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 using BBUnity.Animation2D.Exceptions;
 namespace BBUnity.Animation2D.Tests {

@@ -6,7 +6,7 @@ GameObject lifecycle helpers, and assertion extensions for Unity-specific types.
 ## Setup
 
 ```csharp
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 ```
 
 ---

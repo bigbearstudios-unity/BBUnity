@@ -5,7 +5,7 @@ namespace BBUnity.Entities.Building {
 
     /// <summary>
     /// A single reusable capability an entity can be built from — e.g. "Damageable"
-    /// (AttackReceiver + StatisticCombatController), "Attacker" (an AttackCollider2D on a
+    /// (CombatActionReceiver + DamageController), "Attacker" (an CombatActionCollider2D on a
     /// child), "Visual2D" (a Visual child with SpriteRenderer + SpriteAnimator). Deliberately
     /// small in number and stable — unlike EntityDefinition, which is meant to grow freely per
     /// project, the set of capabilities should only grow when BBUnity itself gains a new kind of

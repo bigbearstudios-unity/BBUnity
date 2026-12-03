@@ -24,8 +24,11 @@ namespace BBUnity.Smoke.Tests {
         private readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
         private readonly List<string> _errors = new List<string>();
 
+        private bool _defaultLayerIgnored;
+
         [TearDown]
         public void TearDown() {
+            Physics2D.IgnoreLayerCollision(0, 0, _defaultLayerIgnored);
             Application.logMessageReceived -= OnLog;
             foreach (UnityEngine.Object created in _created) {
                 if (created != null) { UnityEngine.Object.Destroy(created); }
@@ -39,6 +42,11 @@ namespace BBUnity.Smoke.Tests {
             Assume.That(Application.isPlaying, "The smoke test needs physics, which only simulates in PlayMode.");
 
             Application.logMessageReceived += OnLog;
+
+            // The project's layer collision matrix may switch Default against Default off; the test puts both
+            // objects on Default, so it turns the pair on and puts the setting back afterwards.
+            _defaultLayerIgnored = Physics2D.GetIgnoreLayerCollision(0, 0);
+            Physics2D.IgnoreLayerCollision(0, 0, false);
 
             Track(new GameObject("Camera", typeof(Camera))).tag = "MainCamera";
 

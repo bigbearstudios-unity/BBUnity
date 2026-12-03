@@ -25,6 +25,8 @@ namespace BBUnity.GameFlow {
     [AddComponentMenu("BBUnity/GameFlow/Boot Loader Controller")]
     public class BootLoaderController : MonoBehaviour {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("GameFlow");
+
         private const string BootSettingsResourcePath = "BootSettings";
 
         [SerializeField, Tooltip("Scenes async-loaded (additively) as soon as this controller wakes up — MainMenu belongs here.")]
@@ -34,7 +36,7 @@ namespace BBUnity.GameFlow {
         private static void EnsureLoaded() {
             BootSettings settings = Resources.Load<BootSettings>(BootSettingsResourcePath);
             if (settings == null) {
-                Debug.LogError($"BootLoaderController: no BootSettings asset found — create one at 'Resources/{BootSettingsResourcePath}.asset'.");
+                Game.Log.Error(Channel, "BootLoaderController: no BootSettings asset found — create one at 'Resources/{0}.asset'.", BootSettingsResourcePath);
                 return;
             }
 
@@ -69,7 +71,7 @@ namespace BBUnity.GameFlow {
         // gives — SceneLoader's async/skip-if-loaded behavior is for everything after this point.
         private static void EnsureSceneLoadedImmediate(SceneReference scene, string label) {
             if (scene == null || !scene.IsSet) {
-                Debug.LogError($"BootLoaderController: no {label} configured in BootSettings.");
+                Game.Log.Error(Channel, "BootLoaderController: no {0} configured in BootSettings.", label);
                 return;
             }
 
@@ -79,11 +81,14 @@ namespace BBUnity.GameFlow {
         }
 
         private void Awake() {
+            // The boot scene stays loaded for the whole run, so the game root lives here.
+            GameHost.Ensure(gameObject);
+
             if (!WasEnteredAtOnBootScene()) { return; }
 
             foreach (SceneReference scene in _scenesToLoad) {
                 if (scene == null || !scene.IsSet) {
-                    Debug.LogWarning($"BootLoaderController on '{gameObject.name}' has a Scenes To Load entry with no scene picked — it will be skipped.", this);
+                    Game.Log.Warning(Channel, "BootLoaderController on '{0}' has a Scenes To Load entry with no scene picked — it will be skipped.", gameObject.name);
                     continue;
                 }
 

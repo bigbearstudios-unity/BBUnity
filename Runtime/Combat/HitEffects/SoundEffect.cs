@@ -10,6 +10,7 @@ namespace BBUnity.Combat.HitEffects {
     /// prefab, and is played by the SoundPlayer — so it carries on after the spark has
     /// finished and been returned to its pool.
     /// </summary>
+    [BBUnityMovedFrom("BBUnity.Gameplay.Entities.Controllers.Combat.HitEffects", "Unity.BBUnity", "SoundEffect")]
     [System.Serializable]
     public class SoundEffect : HitEffect {
 

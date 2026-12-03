@@ -1,0 +1,21 @@
+{
+    "name": "Unity.BBUnity.Rpg.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Unity.BBUnity.Foundation",
+        "Unity.BBUnity",
+        "Unity.BBUnity.Rpg",
+        "Unity.BBUnity.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

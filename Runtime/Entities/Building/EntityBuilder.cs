@@ -20,6 +20,8 @@ namespace BBUnity.Entities.Building {
     /// </summary>
     public static class EntityBuilder {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("Entities");
+
         private const BindingFlags FieldBindingFlags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly;
 
         public static void Build(GameObject root, EntityDefinition definition) {
@@ -46,7 +48,7 @@ namespace BBUnity.Entities.Building {
             foreach (ComponentSpec spec in specs) {
                 Type type = spec.Type;
                 if (type == null) {
-                    Debug.LogWarning($"EntityBuilder: a ComponentSpec on '{target.name}' has no resolvable type — skipped.", target);
+                    Game.Log.Warning(Channel, "EntityBuilder: a ComponentSpec on '{0}' has no resolvable type — skipped.", target.name);
                     continue;
                 }
 
@@ -61,7 +63,7 @@ namespace BBUnity.Entities.Building {
         private static void ApplyChildObjects(GameObject root, IReadOnlyList<ChildObjectSpec> specs, Dictionary<string, GameObject> childObjects, List<(Component, ComponentSpec)> pendingWirings) {
             foreach (ChildObjectSpec spec in specs) {
                 if (string.IsNullOrEmpty(spec.Name)) {
-                    Debug.LogWarning($"EntityBuilder: a child object spec on '{root.name}' has no name — skipped.", root);
+                    Game.Log.Warning(Channel, "EntityBuilder: a child object spec on '{0}' has no name — skipped.", root.name);
                     continue;
                 }
 
@@ -88,7 +90,7 @@ namespace BBUnity.Entities.Building {
                 foreach (FieldWiring wiring in spec.FieldWirings) {
                     GameObject targetObject = ResolveTargetObject(root, childObjects, wiring);
                     if (targetObject == null) {
-                        Debug.LogWarning($"EntityBuilder: '{instance.GetType().Name}' on '{instance.gameObject.name}' wants to wire '{wiring.FieldName}' to child '{wiring.TargetChildName}', but no such child was created by this definition.", instance);
+                        Game.Log.Warning(Channel, string.Format("EntityBuilder: '{0}' on '{1}' wants to wire '{2}' to child '{3}', but no such child was created by this definition.", instance.GetType().Name, instance.gameObject.name, wiring.FieldName, wiring.TargetChildName));
                         continue;
                     }
 
@@ -107,13 +109,13 @@ namespace BBUnity.Entities.Building {
         private static void WireField(Component instance, string fieldName, GameObject targetObject) {
             FieldInfo field = FindField(instance.GetType(), fieldName);
             if (field == null) {
-                Debug.LogWarning($"EntityBuilder: '{instance.GetType().Name}' has no field '{fieldName}' to wire.", instance);
+                Game.Log.Warning(Channel, "EntityBuilder: '{0}' has no field '{1}' to wire.", instance.GetType().Name, fieldName);
                 return;
             }
 
             UnityEngine.Object value = ResolveFieldValue(targetObject, field.FieldType);
             if (value == null) {
-                Debug.LogWarning($"EntityBuilder: '{instance.GetType().Name}.{fieldName}' is a {field.FieldType.Name}, which couldn't be resolved from child '{targetObject.name}'.", instance);
+                Game.Log.Warning(Channel, string.Format("EntityBuilder: '{0}.{1}' is a {2}, which couldn't be resolved from child '{3}'.", instance.GetType().Name, fieldName, field.FieldType.Name, targetObject.name));
                 return;
             }
 

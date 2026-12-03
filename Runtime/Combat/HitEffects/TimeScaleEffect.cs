@@ -9,6 +9,7 @@ namespace BBUnity.Combat.HitEffects {
     /// feel heavy. Goes through the SessionController's TimeController like every other change to
     /// time, so it can't fight another system over Time.timeScale.
     /// </summary>
+    [BBUnityMovedFrom("BBUnity.Gameplay.Entities.Controllers.Combat.HitEffects", "Unity.BBUnity", "TimeScaleEffect")]
     [System.Serializable]
     public class TimeScaleEffect : HitEffect {
 
@@ -24,10 +25,9 @@ namespace BBUnity.Combat.HitEffects {
         public override void Play(HitContext context) {
             if (_duration <= 0) { return; }
 
-            SessionController gameplay = SessionController.Current;
-            if (gameplay == null || gameplay.TimeController == null) { return; }
+            if (!Game.HasRoot || Game.Time == null) { return; }
 
-            gameplay.TimeController.RequestTimeScale(_scale, _duration, _cumulative);
+            Game.Time.RequestTimeScale(_scale, _duration, _cumulative);
         }
     }
 }

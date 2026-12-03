@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 
 using BBUnity.Entities.Internal;
+using BBUnity.Input;
 using BBUnity.StateMachines;
+using BBUnity.StateMachines.Graphs;
 using BBUnity.EditorAttributes;
 
 namespace BBUnity.Entities {
@@ -15,7 +17,7 @@ namespace BBUnity.Entities {
     /// concrete subclasses (e.g. PlayerStateController, EnemyStateController).
     /// </summary>
     [AddComponentMenu("BBUnity/Entities/State Controller"), DefaultExecutionOrder(5)]
-    public class StateController : EntityController {
+    public class StateController : EntityController, ITickable {
 
         /// <summary>
         /// The animation event name auto-fired by this controller once the currently playing
@@ -50,6 +52,13 @@ namespace BBUnity.Entities {
         [SerializeReference]
         private EntityState _defaultState;
 
+        // Authored graphs (Todos 6.8), built into the same machine as the code states above. A state name must not repeat a code state's key.
+        [SerializeField, Tooltip("State graphs that run alongside the code states. The first graph's entry state starts the machine when no code state is the default.")]
+        private List<StateGraphDefinition> _graphs = new List<StateGraphDefinition>();
+
+        private readonly List<StateGraphRuntime> _graphRuntimes = new List<StateGraphRuntime>();
+        private GraphHost _graphHost;
+
         // Registration (AddState) and initialization (EntityState.Start()) are kept as separate
         // phases: every state a controller will ever have is registered first, and only once
         // RegisterStates() has fully returned do any of their Start() methods run. This means a
@@ -65,9 +74,52 @@ namespace BBUnity.Entities {
         /// </summary>
         protected virtual void RegisterStates() { }
 
+        // The machine ticks in the States phase of the fixed tick. Without a session, or with no Entity (menus), it runs from Update.
+        private TickHandle _tick;
+        private Entity _tickEntity;
+        private bool _started;
+        private float _delta;
+        private int _playedOnFrame = -1;
+
+        /// <summary>Seconds of the entity's own time covered by the step now running. States time things with this, never Time.deltaTime.</summary>
+        public float Delta {
+            get { return _delta; }
+        }
+
+        /// <summary>True for a controller that ticks with the game (it has an Entity); a menu's controller runs every frame, even paused.</summary>
+        protected virtual bool TicksWithGame {
+            get {
+                if (_tickEntity == null) { _tickEntity = GetComponent<Entity>(); }
+                return _tickEntity != null;
+            }
+        }
+
+        protected virtual void OnEnable() {
+            if (_started) { RegisterTick(); }
+        }
+
+        protected virtual void OnDisable() {
+            _tick.Unregister();
+            _tick = default;
+        }
+
+        private void RegisterTick() {
+            if (!isActiveAndEnabled || !Game.HasSession || !TicksWithGame) { return; }
+
+            _tick.Unregister();
+            EntityModel model = _tickEntity.EnsureModel();
+            GameSession session = Game.Session;
+            _tick = session.Ticks.Register(this, TickPhase.States, TickRate.EveryTick, model != null ? model.Id : default, session.Lifetime);
+        }
+
+        public void Tick(in TickInfo info) {
+            Advance(info.Delta);
+        }
+
         protected void Start() {
             RegisterSerializedStates();
             RegisterStates();
+            RegisterGraphs();
 
             foreach (EntityState state in _registeredStates) {
                 state.Start();
@@ -76,6 +128,73 @@ namespace BBUnity.Entities {
             if (_initialStateKey != null) {
                 _stateMachine.SetState(_initialStateKey, true);
             }
+
+            _started = true;
+            RegisterTick();
+        }
+
+        private void RegisterGraphs() {
+            foreach (StateGraphDefinition graph in _graphs) {
+                if (graph != null) { AddGraph(graph); }
+            }
+        }
+
+        /// <summary>
+        /// Builds a state graph into this controller's machine: each of its states is added under its name, next to the code states, and
+        /// <c>SetState(name)</c> works for both. If nothing else has chosen a start state, the graph's entry state is it.
+        /// </summary>
+        public StateGraphRuntime AddGraph(StateGraphDefinition graph) {
+            if (graph == null) { throw new ArgumentNullException(nameof(graph)); }
+
+            if (_graphHost == null) { _graphHost = new GraphHost(this); }
+            StateGraphRuntime runtime = new StateGraphRuntime(graph, _graphHost);
+            runtime.Build(_stateMachine);
+            _graphRuntimes.Add(runtime);
+
+            if (_initialStateKey == null && runtime.Entry != null) {
+                _initialStateKey = runtime.Entry.Node.Name;
+            }
+
+            return runtime;
+        }
+
+        /// <summary>The graphs built into this controller, in the order they were added.</summary>
+        public IReadOnlyList<StateGraphRuntime> Graphs {
+            get { return _graphRuntimes; }
+        }
+
+        // What a graph reads from the controller: the entity's model and intent, the animation flags and the animator.
+        private sealed class GraphHost : IStateGraphHost {
+
+            private readonly StateController _controller;
+            private Entity _entity;
+            private IntentSource _intent;
+
+            public GraphHost(StateController controller) { _controller = controller; }
+
+            public EntityModel Model {
+                get {
+                    if (_entity == null) { _entity = _controller.GetComponent<Entity>(); }
+                    return _entity != null ? _entity.Model : null;
+                }
+            }
+
+            public Intent Intent {
+                get {
+                    if (_intent == null) { _intent = _controller.GetComponent<IntentSource>(); }
+                    return _intent != null ? _intent.Current : null;
+                }
+            }
+
+            public float DeltaTime {
+                get { return _controller.Delta; }
+            }
+
+            public bool GetEventFlag(string name) { return _controller.GetEventBoolean(name); }
+
+            public void SetEventFlag(string name, bool value) { _controller.SetEventBoolean(name, value); }
+
+            public void PlayAnimation(string state, int layer, float normalizedTime) { _controller.Play(state, layer, normalizedTime); }
         }
 
         private void RegisterSerializedStates() {
@@ -90,6 +209,13 @@ namespace BBUnity.Entities {
         ///
         /// </summary>
         protected void Update() {
+            if (!_tick.IsRegistered) { Advance(Time.deltaTime); }
+        }
+
+        private void Advance(float delta) {
+            EntityModel model = _tickEntity != null ? _tickEntity.Model : null;
+            _delta = model != null ? delta * model.TimeScale : delta;
+
             // Runs before the state machine's own Update() so a state reading
             // GetEventBoolean(AnimationEndedEventName) this frame sees this frame's playback
             // progress, not last frame's — otherwise a state entered this same frame (via a
@@ -112,6 +238,10 @@ namespace BBUnity.Entities {
         /// </summary>
         private void UpdateAnimationEndedEvent() {
             if (_animator == null) { return; }
+
+            // A clip started this frame is not playing yet (the animator evaluates after the fixed ticks and Update), so its
+            // progress still reads as the clip it replaces. Several fixed ticks can run before that happens.
+            if (Time.frameCount <= _playedOnFrame) { return; }
 
             AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
             if (stateInfo.normalizedTime >= 1.0f && !_animator.IsInTransition(0)) {
@@ -211,6 +341,7 @@ namespace BBUnity.Entities {
         /// <param name="normalizedTime"></param>
         public void Play(string stateName, int layer = -1, float normalizedTime = 0.0f) {
             GetAnimator().Play(stateName, layer, normalizedTime);
+            _playedOnFrame = Time.frameCount;
         }
 
         private Animator GetAnimator() {

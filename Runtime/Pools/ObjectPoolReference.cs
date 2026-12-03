@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 
 using BBUnity;
@@ -10,6 +11,8 @@ namespace BBUnity.Pools {
     /// </summary>
     [System.Serializable]
     public class ObjectPoolReference {
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("Pools");
+
         public delegate void SpawnedEventHandler(PoolBehavior poolBehavior);
 
         [SerializeField, Tooltip("The name of the Definition. This is used to access the definition, defaults to the prefab name")]
@@ -126,7 +129,7 @@ namespace BBUnity.Pools {
 
         public void SetMaximumSize(int size) {
             if (size <= 0) {
-                Debug.LogWarning($"ObjectPoolReference '{Name}': MaximumSize set to {size}, which will prevent this pool from ever growing.");
+                Game.Log.Warning(Channel, "ObjectPoolReference '{0}': MaximumSize set to {1}, which will prevent this pool from ever growing.", Name, size);
             }
 
             _maximumSize = size;
@@ -216,6 +219,51 @@ namespace BBUnity.Pools {
 
             foreach (PoolBehavior instance in toReturn) {
                 instance.ReturnToPool();
+            }
+        }
+
+        /// <summary>
+        /// Returns every instance that is in <paramref name="scene"/> to the pool and, if there is a root, moves it there so
+        /// the scene unloading does not destroy it. Returns how many were moved.
+        /// </summary>
+        internal int ReleaseFromScene(Scene scene, Transform root) {
+            if (_instances == null) { return 0; }
+
+            int moved = 0;
+            foreach (PoolBehavior instance in _instances.ToArray()) {
+                if (instance == null || instance.gameObject.scene != scene) { continue; }
+
+                if (instance.gameObject.activeSelf) { instance.ReturnToPool(); }
+                if (root != null) {
+                    instance.transform.SetParent(root, false);
+                    moved++;
+                }
+            }
+
+            return moved;
+        }
+
+        /// <summary>Moves every instance under the root (no-op with no root).</summary>
+        internal void MoveInstances(Transform root) {
+            if (_instances == null || root == null) { return; }
+
+            foreach (PoolBehavior instance in _instances) {
+                // An instance in a scene that is already unloading is being destroyed with it and cannot be moved.
+                if (instance != null && instance.gameObject.scene.isLoaded) { instance.transform.SetParent(root, false); }
+            }
+        }
+
+        /// <summary>Destroys every instance and forgets them, so the pool can be filled again.</summary>
+        internal void DestroyAll() {
+            List<PoolBehavior> instances = _instances;
+            _instances = null;
+            if (instances == null) { return; }
+
+            foreach (PoolBehavior instance in instances) {
+                if (instance == null) { continue; }
+
+                if (Application.isPlaying) { Object.Destroy(instance.gameObject); }
+                else { Object.DestroyImmediate(instance.gameObject); }
             }
         }
     }

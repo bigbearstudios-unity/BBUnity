@@ -5,7 +5,7 @@ using BBUnity.Entities;
 namespace BBUnity.Input {
 
     /// <summary>
-    /// Basic Input Controller. Exposes _horizontal / _vertical movement as standard,
+    /// The base of an entity's input controllers: an <see cref="IntentSource"/> (so its <see cref="IntentSource.Current"/> intent is what states and movement read). Still exposes _horizontal / _vertical movement as standard,
     /// everything else is left up to the developer.
     ///
     /// Execution order intent: input must be readable before any <see cref="StateController"/>
@@ -23,7 +23,7 @@ namespace BBUnity.Input {
     /// </summary>
     [AddComponentMenu("BBUnity/Input/Input Controller")]
     [DefaultExecutionOrder(5)]
-    public class InputController : EntityController {
+    public class InputController : IntentSource {
         protected float _horizontalMovement = 0.0f;
         protected float _verticalMovement = 0.0f;
 

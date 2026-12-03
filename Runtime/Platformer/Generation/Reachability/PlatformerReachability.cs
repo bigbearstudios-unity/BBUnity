@@ -77,7 +77,10 @@ namespace BBUnity.Platformer.Generation.Reachability {
                 }
 
                 foreach (float jump in JumpScales) {
-                    foreach (float horizontal in HorizontalScales) { Try(cell, jump, horizontal, reached, queue, apexes); }
+                    foreach (float horizontal in HorizontalScales) {
+                        Try(cell, jump, horizontal, reached, queue, apexes);
+                        TryAbilities(cell, jump, horizontal, reached, queue);
+                    }
                 }
             }
 
@@ -89,6 +92,22 @@ namespace BBUnity.Platformer.Generation.Reachability {
 
             if (apexes != null && jump > 0f) { apexes.Add(apex); }
             if (landed && landing != cell && reached.Add(landing)) { queue.Enqueue(landing); }
+        }
+
+        // The abilities only add places to land: the plain jumps above are always tried, and only their apexes are reported.
+        private void TryAbilities(Vector2Int cell, float jump, float horizontal, HashSet<Vector2Int> reached, Queue<Vector2Int> queue) {
+            PlatformerMovementProfile profile = _simulator.Profile;
+
+            for (int airJumps = 0; airJumps <= profile.AirJumps; airJumps++) {
+                if (airJumps > 0) { TryWith(cell, jump, horizontal, airJumps, false, reached, queue); }
+                if (profile.HasAirDash && horizontal != 0f) { TryWith(cell, jump, horizontal, airJumps, true, reached, queue); }
+            }
+        }
+
+        private void TryWith(Vector2Int cell, float jump, float horizontal, int airJumps, bool dash, HashSet<Vector2Int> reached, Queue<Vector2Int> queue) {
+            if (_simulator.Simulate(cell, jump, horizontal, airJumps, dash, out Vector2Int landing, out _) && landing != cell && reached.Add(landing)) {
+                queue.Enqueue(landing);
+            }
         }
 
         public static bool AnyIn(HashSet<Vector2Int> reached, RectInt area) {

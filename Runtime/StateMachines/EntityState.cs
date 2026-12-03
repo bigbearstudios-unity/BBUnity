@@ -23,6 +23,11 @@ namespace BBUnity.StateMachines {
 
         public virtual void Start() { }
 
+        /// <summary>Seconds of the entity's own time covered by this step. Use it for a state's timers, never Time.deltaTime.</summary>
+        protected float DeltaTime {
+            get { return _stateController.Delta; }
+        }
+
         /// <summary>
         /// Transitions the owning StateController to the state registered for type T. The
         /// underlying StateMachine (bbunity-state-machines) is still purely string-keyed — see

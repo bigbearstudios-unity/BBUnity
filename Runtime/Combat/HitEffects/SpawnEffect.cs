@@ -7,6 +7,7 @@ namespace BBUnity.Combat.HitEffects {
     /// should switch itself off when it finishes (e.g. a SpriteAnimator set to deactivate), which
     /// returns it to the pool for the next hit.
     /// </summary>
+    [BBUnityMovedFrom("BBUnity.Gameplay.Entities.Controllers.Combat.HitEffects", "Unity.BBUnity", "SpawnEffect")]
     [System.Serializable]
     public class SpawnEffect : HitEffect {
 

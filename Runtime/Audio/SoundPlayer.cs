@@ -7,7 +7,7 @@ namespace BBUnity.Audio {
     /// <summary>
     /// The one place sound effects are played from — a fixed pool of AudioSources on the persistent
     /// Gameplay object, reached through SessionController.Current.SoundPlayer (added
-    /// automatically, like the TimeController). Because the sources belong to this rather than to
+    /// automatically). Because the sources belong to this rather than to
     /// whatever triggered the sound, a sound is never cut off by its trigger being pooled, disabled
     /// or destroyed, and the number of voices — and of copies of any one sound — is capped in one
     /// place. Looping or stateful sounds (an ambient loop) are a different job and stay on an

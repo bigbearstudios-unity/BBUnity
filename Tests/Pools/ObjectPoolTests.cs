@@ -6,7 +6,7 @@ using NUnit.Framework;
 using UnityEngine.TestTools;
 
 using BBUnity.Spawning;
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 namespace BBUnity.Pools.Tests {
     public class ObjectPoolTests {
@@ -61,11 +61,14 @@ namespace BBUnity.Pools.Tests {
 
         [Test]
         public void Spawn_UnknownName_ReturnsNullAndLogsError() {
-            LogAssert.Expect(LogType.Error, new Regex("no pool reference named 'missing'"));
+            using (var game = TestGame.Create(startSession: false)) {
+                game.Log.MinimumLevel = BBUnity.Diagnostics.LogLevel.Error;
 
-            PoolBehavior result = _pool.Spawn("missing");
+                PoolBehavior result = _pool.Spawn("missing");
 
-            Assert.IsNull(result);
+                Assert.IsNull(result);
+                Assert.That(game.LoggedMessages(), Has.Some.Match("no pool reference named 'missing'"));
+            }
         }
 
         [Test]

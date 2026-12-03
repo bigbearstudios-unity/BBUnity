@@ -9,9 +9,11 @@ namespace BBUnity.Support.Scenes {
     /// </summary>
     public static class SceneLoader {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("Scenes");
+
         public static void Load(SceneReference scene, LoadSceneMode mode = LoadSceneMode.Additive) {
             if (scene == null || !scene.IsSet) {
-                Debug.LogWarning("SceneLoader.Load called with no scene configured.");
+                Game.Log.Warning(Channel, "SceneLoader.Load called with no scene configured.");
                 return;
             }
 

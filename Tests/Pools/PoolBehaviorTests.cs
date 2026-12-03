@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using NUnit.Framework;
 
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 namespace BBUnity.Pools.Tests {
     public class PoolBehaviorTests {

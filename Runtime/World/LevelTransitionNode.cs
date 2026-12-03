@@ -1,4 +1,5 @@
 using UnityEngine;
+using BBUnity.Identity;
 
 
 using BBUnity.Controllers;
@@ -20,7 +21,7 @@ namespace BBUnity.World {
     /// that doesn't interact with the Player's never fires.
     /// </summary>
     [AddComponentMenu("BBUnity/World/Level Transition Node")]
-    public class LevelTransitionNode : MonoBehaviour {
+    public class LevelTransitionNode : UniqueBehaviour {
 
         [SerializeField]
         private SceneReference _targetScene;

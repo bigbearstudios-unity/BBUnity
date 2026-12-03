@@ -16,12 +16,12 @@ namespace BBUnity.Editor.Entities.Building {
 
     /// <summary>
     /// Renders a ComponentTypeReference as a dropdown button, reusing the same TypeDropdown
-    /// widget StatisticTypeReferenceDrawer/StateControllerEditor use. The offered types are
+    /// widget the state controller editor uses. The offered types are
     /// deliberately curated rather than "every Component in the project":
     /// - anything deriving from EntityController (BBUnity's own controllers are all fair game
     ///   automatically)
     /// - anything explicitly marked [CapabilityComponent] (BBUnity types that aren't
-    ///   EntityControllers, e.g. AttackReceiver)
+    ///   EntityControllers, e.g. CombatActionReceiver)
     /// - whatever built-in Unity types a project has opted into via BBUnitySettings —
     ///   BBUnity can't statistic types it doesn't own (Rigidbody2D, BoxCollider2D, ...), so
     ///   those are configured there instead.

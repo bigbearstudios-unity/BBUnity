@@ -4,7 +4,7 @@ using UnityEngine;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 namespace BBUnity.Pools.Tests {
     public class ObjectPoolReferenceTests {
@@ -66,8 +66,12 @@ namespace BBUnity.Pools.Tests {
         public void SetMaximumSize_NonPositiveValue_LogsWarning() {
             var reference = new ObjectPoolReference(_prefab);
 
-            LogAssert.Expect(LogType.Warning, new Regex("MaximumSize"));
-            reference.SetMaximumSize(0);
+            using (var game = TestGame.Create(startSession: false)) {
+                game.Log.MinimumLevel = BBUnity.Diagnostics.LogLevel.Warning;
+                reference.SetMaximumSize(0);
+
+                Assert.That(game.LoggedMessages(), Has.Some.Match("MaximumSize"));
+            }
 
             Assert.AreEqual(0, reference.MaximumSize);
         }
@@ -76,9 +80,13 @@ namespace BBUnity.Pools.Tests {
         public void SetMaximumSize_PositiveValue_DoesNotLog() {
             var reference = new ObjectPoolReference(_prefab);
 
-            reference.SetMaximumSize(5);
+            using (var game = TestGame.Create(startSession: false)) {
+                game.Log.MinimumLevel = BBUnity.Diagnostics.LogLevel.Warning;
+                reference.SetMaximumSize(5);
 
-            LogAssert.NoUnexpectedReceived();
+                Assert.That(game.Logged.Count, Is.EqualTo(0));
+            }
+
             Assert.AreEqual(5, reference.MaximumSize);
         }
 

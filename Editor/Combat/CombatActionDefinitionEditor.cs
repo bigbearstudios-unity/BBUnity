@@ -2,23 +2,26 @@ using UnityEditor;
 using UnityEngine.UIElements;
 
 using BBUnity.Combat;
-using BBUnity.Editor.Toolkit;
+using BBUnity.Composition;
+using BBUnity.Editor.Composition;
 
 namespace BBUnity.Editor.Combat {
 
     /// <summary>
-    /// The default inspector, plus the same de-aliasing pass the StatisticCombatController
-    /// inspector runs over its Attacks: a CombatActionDefinition's DamageEntries hold [SerializeReference]
-    /// DamageValues, and Unity's list "+" would otherwise leave a new entry sharing its
-    /// predecessor's value (see ManagedReferenceDeduplicator). Applies to a game's subclasses too.
+    /// The inspector of a combat action: the shared layout (name, inheritance, traits as cards), plus the de-aliasing pass the old
+    /// inspector ran, since a trait's damage entries hold [SerializeReference] magnitudes and Unity's list "+" would otherwise leave
+    /// a new entry sharing its predecessor's value (see ManagedReferenceDeduplicator). Applies to a game's subclasses too.
     /// </summary>
     [CustomEditor(typeof(CombatActionDefinition), true)]
-    public class CombatActionDefinitionEditor : UnityEditor.Editor {
+    public class CombatActionDefinitionEditor : TraitedDefinitionEditor {
 
-        public override VisualElement CreateInspectorGUI() {
-            VisualElement root = InspectorElements.CreateDefault(serializedObject);
-            ManagedReferenceDeduplicator.Track(root, serializedObject, "_damageEntries", "_hitEffects");
-            return root;
+        protected override string SettingsHeading(TraitedDefinition definition) {
+            return "Combat action";
+        }
+
+        protected override void BuildBody(VisualElement root, TraitedDefinition definition) {
+            base.BuildBody(root, definition);
+            ManagedReferenceDeduplicator.Track(root, serializedObject, "_traits");
         }
     }
 }

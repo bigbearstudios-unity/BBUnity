@@ -29,6 +29,7 @@ namespace BBUnity.Platformer.Generation.Reachability {
             _halfWidth = profile.BodyWidth / 2f;
 
             float fastest = Mathf.Max(profile.JumpSpeed, Mathf.Max(profile.MaxFallSpeed, profile.RunSpeed));
+            if (profile.HasAirDash) { fastest = Mathf.Max(fastest, profile.DashDistance / profile.DashSeconds); }
             _step = Mathf.Min(1f / 60f, 0.4f / fastest);
         }
 
@@ -54,6 +55,14 @@ namespace BBUnity.Platformer.Generation.Reachability {
         /// with the standable cell it lands on; `apex` is where it stops rising either way.
         /// </summary>
         public bool Simulate(Vector2Int start, float jumpScale, float horizontalScale, out Vector2Int landing, out Vector2 apex) {
+            return Simulate(start, jumpScale, horizontalScale, 0, false, out landing, out apex);
+        }
+
+        /// <summary>
+        /// The same, also using abilities: <paramref name="airJumps"/> extra jumps, each at the top of the one before, and then, with
+        /// <paramref name="dash"/>, an air dash the way the body is heading. Jumps only; walking off an edge uses neither.
+        /// </summary>
+        public bool Simulate(Vector2Int start, float jumpScale, float horizontalScale, int airJumps, bool dash, out Vector2Int landing, out Vector2 apex) {
             float startX = start.x + 0.5f;
             float x = startX;
             float y = start.y;
@@ -64,6 +73,10 @@ namespace BBUnity.Platformer.Generation.Reachability {
 
             apex = new Vector2(x, y);
             landing = default;
+
+            int jumpsLeft = walking ? 0 : Mathf.Min(airJumps, _profile.AirJumps);
+            bool dashLeft = dash && !walking && horizontalScale != 0f && _profile.HasAirDash;
+            float dashTime = 0f;
 
             int maxSteps = Mathf.CeilToInt(MaxSeconds / _step);
             for (int step = 0; step < maxSteps; step++) {
@@ -79,6 +92,25 @@ namespace BBUnity.Platformer.Generation.Reachability {
                 if (walking && Mathf.Abs(x - startX) > WalkLimit) { return false; }
 
                 vy = Mathf.Max(vy - _profile.Gravity * _step, -_profile.MaxFallSpeed);
+
+                if (dashTime > 0f) {
+                    dashTime -= _step;
+                    if (dashTime <= 0f) { vx = horizontalScale * _profile.RunSpeed; }
+                }
+
+                if (vy <= 0f && !walking) {
+                    if (jumpsLeft > 0) {
+                        if (!apexFound) { apex = new Vector2(x, y); apexFound = true; }
+                        jumpsLeft--;
+                        vy = _profile.AirJumpScale * _profile.JumpSpeed;
+                        // A new jump steers again, over the edge that stopped the last one.
+                        vx = horizontalScale * _profile.RunSpeed;
+                    } else if (dashLeft) {
+                        dashLeft = false;
+                        dashTime = _profile.DashSeconds;
+                        vx = Mathf.Sign(horizontalScale) * _profile.DashDistance / _profile.DashSeconds;
+                    }
+                }
 
                 if (vy > 0f) {
                     float nextY = y + vy * _step;

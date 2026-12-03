@@ -9,7 +9,10 @@ namespace BBUnity.Combat.HitEffects {
     public readonly struct HitContext {
 
         public readonly HitInfo Hit;
-        public readonly StatisticCombatController Receiver;
+        public readonly DamageController Receiver;
+
+        /// <summary>The attacker's transform, or null when the hit has no known origin.</summary>
+        public readonly Transform Attacker;
 
         /// <summary>
         /// Where the hit landed — the contact point if the hit carried one, otherwise the
@@ -17,14 +20,15 @@ namespace BBUnity.Combat.HitEffects {
         /// </summary>
         public readonly Vector3 Point;
 
-        public HitContext(HitInfo hit, StatisticCombatController receiver) {
+        public HitContext(HitInfo hit, DamageController receiver, Transform attacker = null) {
             Hit = hit;
             Receiver = receiver;
+            Attacker = attacker;
             Point = hit.HasPoint ? hit.Point : receiver.transform.position;
         }
 
         public GameObject Source {
-            get { return Hit.Source; }
+            get { return Attacker != null ? Attacker.gameObject : null; }
         }
 
         /// <summary>

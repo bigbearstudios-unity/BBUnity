@@ -4,9 +4,13 @@
     "references": [
         "UnityEngine.TestRunner",
         "Unity.BBUnity",
+        "Unity.BBUnity.Foundation",
+        "Unity.BBUnity.Rpg",
         "Unity.BBUnity.Generation",
         "Unity.BBUnity.Platformer",
-        "Unity.BBUnity.2D"
+        "Unity.BBUnity.2D",
+        "Unity.BBUnity.TestSupport",
+        "Unity.BBUnity.PlayMode.Tests"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -22,6 +22,9 @@ namespace BBUnity.Editor.Toolkit {
         private readonly Func<SerializedProperty, int, string> _getTitle;
         private readonly Action<SerializedProperty> _removing;
         private readonly bool _reorderable;
+        private readonly bool _collapsible;
+        private readonly Func<SerializedProperty, string> _getSubtitle;
+        private readonly System.Collections.Generic.HashSet<long> _collapsed = new System.Collections.Generic.HashSet<long>();
         private readonly VisualElement _rows = new VisualElement();
 
         private string _signature;
@@ -35,8 +38,12 @@ namespace BBUnity.Editor.Toolkit {
             Func<SerializedProperty, VisualElement> createBody,
             Func<SerializedProperty, int, string> getTitle,
             Action<SerializedProperty> onRemoving = null,
-            bool reorderable = true
+            bool reorderable = true,
+            bool collapsible = false,
+            Func<SerializedProperty, string> getSubtitle = null
         ) {
+            _collapsible = collapsible;
+            _getSubtitle = getSubtitle;
             _serializedObject = serializedObject;
             _path = arrayPath;
             _createBody = createBody;
@@ -90,6 +97,8 @@ namespace BBUnity.Editor.Toolkit {
         }
 
         private VisualElement CreateRow(SerializedProperty element, int index, int count) {
+            if (_collapsible) return CreateCollapsibleRow(element, index, count);
+
             VisualElement box = InspectorElements.CreateBox();
 
             var header = new VisualElement();
@@ -118,6 +127,49 @@ namespace BBUnity.Editor.Toolkit {
             if (body != null) { box.Add(body); }
 
             return box;
+        }
+
+        // A card: an arrow, a bold title, a dim subtitle, the move and remove buttons, and a padded body that folds away.
+        // Whether a card is folded is remembered by its reference id, so adding or moving another card does not reopen it.
+        private VisualElement CreateCollapsibleRow(SerializedProperty element, int index, int count) {
+            long key = element.propertyType == SerializedPropertyType.ManagedReference ? element.managedReferenceId : index;
+            var section = new CollapsibleSection(!_collapsed.Contains(key), expanded => {
+                if (expanded) _collapsed.Remove(key); else _collapsed.Add(key);
+            });
+            section.style.marginBottom = 4;
+
+            var title = new Label(_getTitle(element, index));
+            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            section.Header.Add(title);
+            section.AttachToggle(title);
+
+            var subtitle = new Label(_getSubtitle != null ? _getSubtitle(element) : null);
+            subtitle.style.flexGrow = 1;
+            subtitle.style.marginLeft = 8;
+            subtitle.style.opacity = 0.6f;
+            subtitle.style.overflow = Overflow.Hidden;
+            section.Header.Add(subtitle);
+            section.AttachToggle(subtitle);
+
+            if (_reorderable) {
+                Button up = CreateSmallButton("▲", () => Move(index, index - 1));
+                up.SetEnabled(index > 0);
+                section.Header.Add(up);
+
+                Button down = CreateSmallButton("▼", () => Move(index, index + 1));
+                down.SetEnabled(index < count - 1);
+                section.Header.Add(down);
+            }
+            section.Header.Add(CreateSmallButton("✕", () => Remove(index)));
+
+            VisualElement body = _createBody(element);
+            if (body != null) {
+                body.style.paddingLeft = InspectorElements.FieldIndent;
+                body.style.paddingRight = 4;
+                body.style.paddingTop = 2;
+                section.Body.Add(body);
+            }
+            return section;
         }
 
         private static Button CreateSmallButton(string text, Action onClick) {

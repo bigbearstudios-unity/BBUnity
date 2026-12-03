@@ -1,21 +1,22 @@
 using UnityEngine;
+using BBUnity.Identity;
 using UnityEngine.SceneManagement;
 
 namespace BBUnity.World {
 
     /// <summary>
-    /// A single player spawn point — this GameObject's own Transform is the spawn location. Id is
+    /// A single player spawn point — this GameObject's own Transform is the spawn location. SpawnPointId is
     /// how a LevelTransitionNode in another scene refers to this one: Unity can't hold a direct
     /// object reference to something in a scene that isn't loaded, so the reference is by name
     /// instead (see LevelTransitionNode).
     /// </summary>
     [AddComponentMenu("BBUnity/World/Player Spawn Node")]
-    public class PlayerSpawnNode : MonoBehaviour {
+    public class PlayerSpawnNode : UniqueBehaviour {
 
         [SerializeField, Tooltip("How a LevelTransitionNode in another scene refers to this spawn point. Defaults to this GameObject's name if left blank.")]
         private string _id;
 
-        public string Id {
+        public string SpawnPointId {
             get { return string.IsNullOrEmpty(_id) ? gameObject.name : _id; }
         }
 
@@ -28,7 +29,7 @@ namespace BBUnity.World {
 
             foreach (GameObject root in scene.GetRootGameObjects()) {
                 foreach (PlayerSpawnNode node in root.GetComponentsInChildren<PlayerSpawnNode>(true)) {
-                    if (string.IsNullOrEmpty(id) || node.Id == id) { return node; }
+                    if (string.IsNullOrEmpty(id) || node.SpawnPointId == id) { return node; }
                 }
             }
 

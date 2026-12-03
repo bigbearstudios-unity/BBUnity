@@ -7,7 +7,7 @@ namespace BBUnity.Entities.Building {
 
     /// <summary>
     /// "Create (or reuse) a child object named X, with these components on it" — e.g. a
-    /// "Hurtbox" child carrying an AttackReceiver and a trigger Collider2D on its own physics
+    /// "Hurtbox" child carrying an CombatActionReceiver and a trigger Collider2D on its own physics
     /// layer, or a "Visual" child carrying a SpriteRenderer and SpriteAnimator. Looked up by name
     /// across the whole EntityDefinition build, so a ComponentSpec elsewhere (even from a different
     /// EntityCapabilityDefinition) can wire a field to whatever object this spec ends up creating.

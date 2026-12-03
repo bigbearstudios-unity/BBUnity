@@ -2,6 +2,7 @@
     "name": "Unity.BBUnity.Vendor.Cinemachine",
     "rootNamespace": "",
     "references": [
+        "Unity.BBUnity.Foundation",
         "Unity.BBUnity",
         "Unity.Cinemachine"
     ],

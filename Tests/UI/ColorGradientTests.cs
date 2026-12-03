@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 namespace BBUnity.UI.Utilities.Tests {
     public class ColorGradientTests {

@@ -18,10 +18,13 @@ namespace BBUnity.Editor.Windows {
 
         [SerializeField] private string _selected;
         [SerializeField] private EdgeCornerTileSet _wizard = new EdgeCornerTileSet();
+        // The rule set view reads and writes these by name through a SerializedObject, which the compiler cannot see.
+#pragma warning disable CS0169
         [SerializeField] private TileBase _stripLeft;
         [SerializeField] private TileBase _stripMiddle;
         [SerializeField] private TileBase _stripRight;
         [SerializeField] private TileBase _stripSingle;
+#pragma warning restore CS0169
 
         private DefinitionBrowser<TileRuleSetDefinition> _browser;
         private SerializedObject _windowObject;

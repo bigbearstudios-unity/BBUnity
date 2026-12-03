@@ -95,7 +95,7 @@ namespace BBUnity.Editor.Support.Validation {
                 if (asset == null) {
                     report.Issues.Add(new MissingTypeIssue(path, "an object in the asset has a missing script"));
                 }
-                else if (SerializationUtility.HasManagedReferencesWithMissingTypes(asset)) {
+                else if ((asset is MonoBehaviour || asset is ScriptableObject) && SerializationUtility.HasManagedReferencesWithMissingTypes(asset)) {
                     report.Issues.Add(new MissingTypeIssue(path, $"'{asset.name}' ({asset.GetType().Name}) has a missing [SerializeReference] type"));
                 }
             }

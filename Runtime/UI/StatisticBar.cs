@@ -1,37 +1,44 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 using BBUnity.Controllers;
-using BBUnity.Statistics.Base;
 using BBUnity.Statistics;
 
 namespace BBUnity.UI {
 
     /// <summary>
-    /// A HUD bar showing one of the Player's statistics (Health, Poise, Mana, ...) on a Slider.
-    /// Binds at runtime through PlayerController.Current rather than a serialized reference,
-    /// because the Player is a prefab spawned by SessionController and a prefab can't point at
-    /// scene objects (and the HUD can't point at a prefab instance that doesn't exist yet). The
-    /// flow is one-way — the Player never knows the HUD exists.
+    /// A bar showing one of an entity's statistics (Health, Poise, Mana, ...) on a Slider.
+    /// <para>
+    /// With the <see cref="StatisticBarSource.Player"/> source (the HUD) it binds at runtime through
+    /// PlayerController.Current rather than a serialized reference, because the Player is a prefab
+    /// spawned by SessionController and a prefab can't point at scene objects (and the HUD can't point
+    /// at a prefab instance that doesn't exist yet). The flow is one-way — the Player never knows the
+    /// HUD exists. With the <see cref="StatisticBarSource.Owner"/> source (an enemy's health bar) it
+    /// binds to the nearest StatisticController above it in the hierarchy, so a bar inside an enemy
+    /// prefab shows that enemy.
+    /// </para>
     ///
     /// Retries every frame until the Player (and the picked statistic on it) exists, so it
     /// doesn't depend on which of the HUD or the Player woke up first. Once bound it stops
-    /// polling and just listens to the statistic's ValueChanged.
+    /// polling and just listens to the resource statistic's changes (and to its maximum moving).
     ///
     /// Binds once. If the Player is ever replaced by a new instance, this needs rebinding.
     /// </summary>
     [AddComponentMenu("BBUnity/UI/Statistic Bar")]
     public class StatisticBar : MonoBehaviour {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("UI");
+
         [SerializeField, Tooltip("The Slider to drive. Found on this GameObject if left unassigned.")]
         private Slider _slider;
 
-        [SerializeField, Tooltip("Which of the Player's statistics this bar shows.")]
-        [FormerlySerializedAs("_attribute")]
-        private StatisticTypeReference _statistic;
+        [SerializeField, Tooltip("Whose statistic the bar shows: the Player (a HUD) or the entity this bar is part of (an enemy's bar).")]
+        private StatisticBarSource _source = StatisticBarSource.Player;
 
-        private EntityStatistic _boundStatistic;
+        [SerializeField, Tooltip("Which resource statistic this bar shows (Health, Poise, Mana).")]
+        private ResourceStatisticDefinition _statistic;
+
+        private ResourceStatistic _boundStatistic;
 
         private void Awake() {
             if (_slider == null) {
@@ -39,7 +46,7 @@ namespace BBUnity.UI {
             }
 
             if (_slider == null) {
-                Debug.LogWarning($"StatisticBar on '{gameObject.name}' has no Slider assigned or found on this GameObject.", this);
+                Game.Log.Warning(Channel, "StatisticBar on '{0}' has no Slider assigned or found on this GameObject.", gameObject.name);
                 enabled = false;
             }
         }
@@ -51,37 +58,62 @@ namespace BBUnity.UI {
         }
 
         private void OnDestroy() {
-            if (_boundStatistic != null) {
-                _boundStatistic.ValueChanged -= OnValueChanged;
-            }
+            Unbind();
+        }
+
+        private void Unbind() {
+            if (_boundStatistic == null) { return; }
+
+            _boundStatistic.Changed -= OnChanged;
+            _boundStatistic.Maximum.Changed -= OnMaximumChanged;
+            _boundStatistic = null;
         }
 
         private bool TryBind() {
-            PlayerController player = PlayerController.Current;
-            if (player == null) { return false; }
+            if (_statistic == null) { return false; }
 
-            StatisticController statistics = player.GetComponent<StatisticController>();
+            StatisticController statistics = FindStatistics();
             if (statistics == null) { return false; }
 
-            EntityStatistic statistic = _statistic.Resolve(statistics);
+            ResourceStatistic statistic = statistics.Get(_statistic);
             if (statistic == null) { return false; }
 
             _boundStatistic = statistic;
-            _boundStatistic.ValueChanged += OnValueChanged;
+            _boundStatistic.Changed += OnChanged;
+            _boundStatistic.Maximum.Changed += OnMaximumChanged;
 
-            // Catch up with wherever the statistic already is — it may have reset before we
-            // subscribed.
-            if (statistic.NumericValue.HasValue && statistic.MinimumValue.HasValue && statistic.MaximumValue.HasValue) {
-                OnValueChanged(statistic.NumericValue.Value, statistic.MinimumValue.Value, statistic.MaximumValue.Value);
-            }
-
+            // Catch up with wherever the statistic already is — it may have moved before we subscribed.
+            Show();
             return true;
         }
 
-        private void OnValueChanged(int current, int minimum, int maximum) {
-            _slider.minValue = minimum;
-            _slider.maxValue = maximum;
-            _slider.value = current;
+        private StatisticController FindStatistics() {
+            if (_source == StatisticBarSource.Owner) { return GetComponentInParent<StatisticController>(); }
+
+            PlayerController player = PlayerController.Current;
+            return player != null ? player.GetComponent<StatisticController>() : null;
         }
+
+        private void OnChanged(ResourceStatistic statistic, StatisticChange change) {
+            Show();
+        }
+
+        private void OnMaximumChanged(ValueStatistic maximum, float previous, float current) {
+            Show();
+        }
+
+        private void Show() {
+            _slider.minValue = _boundStatistic.Minimum;
+            _slider.maxValue = _boundStatistic.Maximum.Value;
+            _slider.value = _boundStatistic.Current;
+        }
+    }
+
+    /// <summary>Whose statistic a <see cref="StatisticBar"/> shows.</summary>
+    public enum StatisticBarSource {
+        /// <summary>The current Player (a HUD bar in the scene).</summary>
+        Player,
+        /// <summary>The entity the bar is part of: the nearest StatisticController above it in the hierarchy.</summary>
+        Owner
     }
 }

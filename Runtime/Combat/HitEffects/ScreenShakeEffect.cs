@@ -7,6 +7,7 @@ namespace BBUnity.Combat.HitEffects {
     /// <summary>
     /// Shakes the camera when a hit lands, through whichever CameraShaker is in the scene.
     /// </summary>
+    [BBUnityMovedFrom("BBUnity.Gameplay.Entities.Controllers.Combat.HitEffects", "Unity.BBUnity", "ScreenShakeEffect")]
     [System.Serializable]
     public class ScreenShakeEffect : HitEffect {
 

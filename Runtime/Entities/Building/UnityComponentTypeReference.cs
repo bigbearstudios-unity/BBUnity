@@ -15,6 +15,8 @@ namespace BBUnity.Entities.Building {
     [Serializable]
     public class UnityComponentTypeReference {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("Entities");
+
         [SerializeField]
         private string _typeName;
 
@@ -26,7 +28,7 @@ namespace BBUnity.Entities.Building {
                 if (type != null) { return type; }
             }
 
-            Debug.LogWarning($"UnityComponentTypeReference could not resolve '{_typeName}' — the type may have been renamed or removed since this was picked. Re-pick it in the Inspector.");
+            Game.Log.Warning(Channel, "UnityComponentTypeReference could not resolve '{0}' — the type may have been renamed or removed since this was picked. Re-pick it in the Inspector.", _typeName);
             return null;
         }
     }

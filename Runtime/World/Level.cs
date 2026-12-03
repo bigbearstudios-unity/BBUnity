@@ -1,4 +1,5 @@
 using UnityEngine;
+using BBUnity.Identity;
 using BBUnity.Controllers;
 
 
@@ -15,7 +16,7 @@ namespace BBUnity.World {
     /// transition itself, so this stays out of its way.
     /// </summary>
     [AddComponentMenu("BBUnity/World/Level")]
-    public class Level : MonoBehaviour {
+    public class Level : UniqueBehaviour {
 
         [SerializeField, Tooltip("The PlayerSpawnNode id the Player is placed at when this level is entered directly. The first PlayerSpawnNode in the scene is used if left blank.")]
         private string _defaultSpawnNodeId;

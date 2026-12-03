@@ -17,6 +17,8 @@ namespace BBUnity.UI.Controllers {
     [AddComponentMenu("BBUnity/UI/Controllers/UI Main Menu Controller")]
     public class UIMainMenuController : UIScreenController {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("UI");
+
         [SerializeField, Tooltip("Loaded additively when TransitionToGameplay() is called.")]
         private SceneReference _gameplayScene;
 
@@ -25,7 +27,7 @@ namespace BBUnity.UI.Controllers {
 
         public void TransitionToGameplay() {
             if (_gameplayScene == null || !_gameplayScene.IsSet) {
-                Debug.LogWarning($"UIMainMenuController on '{gameObject.name}' has no Gameplay Scene configured.", this);
+                Game.Log.Warning(Channel, "UIMainMenuController on '{0}' has no Gameplay Scene configured.", gameObject.name);
                 return;
             }
 

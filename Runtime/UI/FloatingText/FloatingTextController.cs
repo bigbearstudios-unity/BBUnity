@@ -19,6 +19,8 @@ namespace BBUnity.UI.FloatingText {
     /// </summary>
     public abstract class FloatingTextController : MonoBehaviour {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("UI");
+
         [SerializeField, Tooltip("Which text component spawned instances use. See the inspector warning if TextMeshPro isn't set up in this project.")]
         private FloatingTextRendererType _rendererType = FloatingTextRendererType.Unity;
 
@@ -115,7 +117,7 @@ namespace BBUnity.UI.FloatingText {
                 MeshRenderer meshRenderer = instance.GetComponent<MeshRenderer>();
                 meshRenderer.sharedMaterial = _unityFont.material;
             } else {
-                Debug.LogWarning($"FloatingTextController on '{gameObject.name}' has Renderer Type Unity but no Font assigned — spawned text will be invisible (TextMesh needs a font's material to render).", this);
+                Game.Log.Warning(Channel, "FloatingTextController on '{0}' has Renderer Type Unity but no Font assigned — spawned text will be invisible (TextMesh needs a font's material to render).", gameObject.name);
             }
 
             return instance.AddComponent<UnityFloatingTextRenderer>();
@@ -126,7 +128,7 @@ namespace BBUnity.UI.FloatingText {
             TMP_FontAsset font = _tmpFontAsset != null ? _tmpFontAsset : TMP_Settings.defaultFontAsset;
 
             if (font == null) {
-                Debug.LogWarning($"FloatingTextController on '{gameObject.name}' has Renderer Type TextMeshPro but no Font Asset assigned, and TMP Settings has no default font asset either — spawned text will have no font.", this);
+                Game.Log.Warning(Channel, "FloatingTextController on '{0}' has Renderer Type TextMeshPro but no Font Asset assigned, and TMP Settings has no default font asset either — spawned text will have no font.", gameObject.name);
             }
 
             text.font = font;

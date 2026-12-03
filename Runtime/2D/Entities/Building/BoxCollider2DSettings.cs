@@ -7,6 +7,7 @@ namespace BBUnity.Entities.Building {
     /// Supersedes the old per-ChildObjectSpec "force IsTrigger" convenience: with this, a definition
     /// can describe a collider fully rather than just its trigger flag.
     /// </summary>
+    [BBUnityMovedFrom("BBUnity.Gameplay.Entities.Building", "Unity.BBUnity", "BoxCollider2DSettings")]
     [System.Serializable]
     public class BoxCollider2DSettings : IComponentSettings {
 

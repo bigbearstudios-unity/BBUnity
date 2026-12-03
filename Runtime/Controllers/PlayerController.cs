@@ -31,13 +31,13 @@ namespace BBUnity.Controllers {
 
         /// <summary>
         /// Puts the Player at `position` with no leftover momentum. Goes through the
-        /// PlayerMovementController (whichever implementation the Player has) when there is one,
+        /// MovementController (whichever implementation the Player has) when there is one,
         /// since it owns the Player's velocity.
         /// </summary>
         public virtual void TeleportTo(Vector3 position) {
-            PlayerMovementController movement = GetComponent<PlayerMovementController>();
+            MovementController movement = GetComponent<MovementController>();
             if (movement != null) {
-                movement.Teleport(position);
+                movement.Warp(position);
                 return;
             }
 

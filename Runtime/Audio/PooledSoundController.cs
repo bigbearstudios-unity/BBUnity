@@ -15,6 +15,8 @@ namespace BBUnity.Audio {
     [AddComponentMenu("BBUnity/Audio/Pooled Sound Controller")]
     public class PooledSoundController : MonoBehaviour {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("Audio");
+
         [System.Serializable]
         private class NamedSound {
 
@@ -42,7 +44,7 @@ namespace BBUnity.Audio {
         public void PlaySound(string name) {
             NamedSound entry = _sounds.Find(s => s.Name == name);
             if (entry == null) {
-                Debug.LogWarning($"PooledSoundController on '{gameObject.name}' has no sound named '{name}'.", this);
+                Game.Log.Warning(Channel, "PooledSoundController on '{0}' has no sound named '{1}'.", gameObject.name, name);
                 return;
             }
 

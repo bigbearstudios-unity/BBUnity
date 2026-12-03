@@ -2,7 +2,7 @@ using System;
 using NUnit.Framework;
 using System.Collections.Generic;
 using BBUnity.Support.Conversion;
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 namespace BBUnity.Support.Conversion.Tests {
 

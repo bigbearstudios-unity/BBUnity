@@ -1,21 +1,23 @@
-using UnityEngine;
-using System.Collections.Generic;
+using BBUnity.Statistics;
 
 namespace BBUnity.Combat {
 
     /// <summary>
-    /// One raw, pre-mitigation damage amount targeting a specific statistic type — the type
-    /// travels with the amount since it's resolved by the attacker but applied by the defender,
-    /// two different StatisticControllers.
+    /// One raw, pre-mitigation damage amount aimed at a resource statistic: the definition travels with the amount, since
+    /// the attacker resolves it and the defender applies it, two different entities.
     /// </summary>
     public readonly struct StatisticDamage {
 
-        public readonly System.Type StatisticType;
-        public readonly int Amount;
+        public readonly ResourceStatisticDefinition Statistic;
+        public readonly float Amount;
 
-        public StatisticDamage(System.Type statisticType, int amount) {
-            StatisticType = statisticType;
+        /// <summary>The damage type (Fire) that picks the defender's matching resistances, or null to use the hit's tags.</summary>
+        public readonly BBUnity.Tags.TagDefinition DamageType;
+
+        public StatisticDamage(ResourceStatisticDefinition statistic, float amount, BBUnity.Tags.TagDefinition damageType = null) {
+            Statistic = statistic;
             Amount = amount;
+            DamageType = damageType;
         }
     }
 }

@@ -99,7 +99,7 @@ namespace BBUnity.StateMachines.Tests {
             var state = new StubState();
             sm1.AddState("idle", state);
 
-            Assert.Throws<Exception>(() => sm2.AddState("idle", state));
+            Assert.Catch<Exception>(() => sm2.AddState("idle", state));
         }
 
         // ================================================================

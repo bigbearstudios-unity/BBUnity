@@ -2,9 +2,11 @@
     "name": "Unity.BBUnity.PlayMode.Tests",
     "rootNamespace": "",
     "references": [
+        "Unity.BBUnity.Foundation",
         "UnityEngine.TestRunner",
         "Unity.BBUnity",
-        "Unity.BBUnity.2D"
+        "Unity.BBUnity.2D",
+        "Unity.BBUnity.TestSupport"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

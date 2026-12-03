@@ -122,18 +122,16 @@ namespace BBUnity.GameFlow {
         private void StopTime() {
             if (!_stopTimeOnTransition || _timeStopId >= 0) { return; }
 
-            SessionController gameplay = SessionController.Current;
-            if (gameplay == null || gameplay.TimeController == null) { return; }
+            if (!Game.HasRoot || Game.Time == null) { return; }
 
-            _timeStopId = gameplay.TimeController.RequestTimeScale(0f, int.MaxValue, false);
+            _timeStopId = Game.Time.RequestTimeScale(0f, int.MaxValue, false);
         }
 
         private void ReleaseTime() {
             if (_timeStopId < 0) { return; }
 
-            SessionController gameplay = SessionController.Current;
-            if (gameplay != null && gameplay.TimeController != null) {
-                gameplay.TimeController.Cancel(_timeStopId);
+            if (Game.HasRoot && Game.Time != null) {
+                Game.Time.Cancel(_timeStopId);
             }
 
             _timeStopId = -1;

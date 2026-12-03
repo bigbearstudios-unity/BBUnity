@@ -67,7 +67,7 @@ namespace BBUnity.Editor.World {
 
                 var menu = new GenericMenu();
                 foreach (PlayerSpawnNode node in spawnNodes) {
-                    string id = node.Id;
+                    string id = node.SpawnPointId;
                     menu.AddItem(new GUIContent(id), id == currentId, () => {
                         serializedObject.Update();
                         serializedObject.FindProperty("_targetSpawnNodeId").stringValue = id;

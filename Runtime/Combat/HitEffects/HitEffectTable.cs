@@ -9,7 +9,7 @@ namespace BBUnity.Combat.HitEffects {
     /// What a combatant looks like when it is hit, as a list of HitEffectRules. Only the most
     /// specific matching row plays (the one with the most conditions; the earliest wins a tie), so
     /// a general row is a fallback that a specific one replaces rather than adds to. Plain data:
-    /// it can sit directly on a controller or inside a CombatantDefinition.
+    /// it can sit directly on a controller or inside a DamageProfileDefinition.
     /// </summary>
     [System.Serializable]
     public class HitEffectTable {
@@ -25,7 +25,7 @@ namespace BBUnity.Combat.HitEffects {
         /// The most specific rule matching the hit's tags and the receiver's surface tags, or null
         /// if none match.
         /// </summary>
-        public HitEffectRule Resolve(IReadOnlyList<CombatTagDefinition> attackTags, IReadOnlyList<CombatTagDefinition> surfaceTags) {
+        public HitEffectRule Resolve(IReadOnlyList<TagDefinition> attackTags, IReadOnlyList<TagDefinition> surfaceTags) {
             HitEffectRule best = null;
 
             foreach (HitEffectRule rule in _rules) {

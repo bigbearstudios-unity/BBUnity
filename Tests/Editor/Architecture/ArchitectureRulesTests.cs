@@ -18,6 +18,7 @@ namespace BBUnity.Editor.Architecture.Tests {
         private const string Foundation = "Unity.BBUnity.Foundation";
         private const string Core = "Unity.BBUnity";
         private const string Rpg = "Unity.BBUnity.Rpg";
+        private const string TestSupport = "Unity.BBUnity.TestSupport";
         private const string Prefix = "Unity.BBUnity.";
 
         // Assembly name -> layer. Mirrors the table in Architecture Decisions.md section 4:
@@ -54,8 +55,6 @@ namespace BBUnity.Editor.Architecture.Tests {
                 Reason = "cosmetic variation, never part of the simulation", RemovedBy = "never (allowed by Todos 1.6)" } },
             { "Packages/BBUnity/Runtime/Combat/HitEffects/ScreenShakeEffect.cs", new Allowed {
                 Reason = "cosmetic shake direction", RemovedBy = "Todos 9.5 (moves to the cosmetic stream)" } },
-            { "Packages/BBUnity/Runtime/Magnitudes/StaticRangeDamageValue.cs", new Allowed {
-                Reason = "damage roll uses UnityEngine.Random", RemovedBy = "Todos 4.4 (uses Game.Session.Random)" } },
         };
 
         // The one file allowed to write Time.timeScale.
@@ -115,7 +114,7 @@ namespace BBUnity.Editor.Architecture.Tests {
                         Name = data.name,
                         Path = Relative(path),
                         References = data.references ?? new string[0],
-                        IsEditorOrTest = editorOnly || data.name.EndsWith(".Editor") || data.name.Contains(".Tests"),
+                        IsEditorOrTest = editorOnly || data.name.EndsWith(".Editor") || data.name.Contains(".Tests") || data.name == TestSupport,
                     });
                 }
             }
@@ -206,6 +205,20 @@ namespace BBUnity.Editor.Architecture.Tests {
                 if (asm.References.Contains(Rpg)) errors.Add(asm.Name);
             }
             Assert.IsEmpty(errors, "Games reference Rpg; game types do not:" + Join(errors));
+        }
+
+        [Test]
+        public void TestSupport_IsOnlyReferencedByTestAssemblies() {
+            var errors = ReadAsmdefs().Where(a => !a.IsEditorOrTest && a.References.Contains(TestSupport)).Select(a => a.Name);
+            Assert.IsEmpty(errors, "Unity.BBUnity.TestSupport holds test helpers and must never reach a runtime assembly:" + Join(errors));
+        }
+
+        [Test]
+        public void TestSupport_ReferencesOnlyFoundationAndCore() {
+            // The test game root (TestGame) builds a Game and a session, so it needs Core. Nothing above Core may be reached.
+            var allowed = new[] { "Unity.BBUnity.Foundation", "Unity.BBUnity" };
+            var errors = ReadAsmdefs().Where(a => a.Name == TestSupport).SelectMany(a => a.References).Where(r => IsBBUnity(r) && !allowed.Contains(r));
+            Assert.IsEmpty(errors, "TestSupport may reference only Foundation and Core:" + Join(errors));
         }
 
         [Test]

@@ -1,0 +1,6 @@
+# GoldenTrace v1
+0	position.x	1.5
+0	health	10
+1	position.x	2.5
+1	health	9
+1	grounded	true

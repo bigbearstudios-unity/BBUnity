@@ -8,6 +8,8 @@ namespace BBUnity.Animation2D {
     [AddComponentMenu("BBUnity/Animation2D/Sprite Animator")]
     public class SpriteAnimator : MonoBehaviour {
 
+        private static readonly BBUnity.Diagnostics.LogChannel Channel = new BBUnity.Diagnostics.LogChannel("Animation");
+
         public enum OnLoopType {
             Loop,
             Stop,
@@ -88,16 +90,16 @@ namespace BBUnity.Animation2D {
         }
 
         protected virtual void Start() {
+            // Checked here, not in OnEnable: frames are assigned after AddComponent has already enabled the component.
+            if((_frames == null || _frames.Length == 0) && (_playOnEnable || _restartOnEnable)) {
+                Game.Log.Warning(Channel, "BBUnity SpriteAnimator: 'Play On Enable' or 'Restart On Enable' is set but no frames are assigned. Assign sprites in the Inspector before enabling.");
+            }
+
             SetPlaying(_playOnStart);
         }
 
         protected virtual void OnEnable() {
-            if(_frames == null || _frames.Length == 0) {
-                if(_playOnEnable || _restartOnEnable) {
-                    Debug.LogWarning("BBUnity SpriteAnimator: 'Play On Enable' or 'Restart On Enable' is set but no frames are assigned. Assign sprites in the Inspector before enabling.", this);
-                }
-                return;
-            }
+            if(_frames == null || _frames.Length == 0) { return; }
 
             if(_restartOnEnable) { ResetAnimation(); }
             SetPlaying(_playOnEnable);
@@ -132,7 +134,7 @@ namespace BBUnity.Animation2D {
 
         private void ValidateSpriteRenderer() {
             if(_spriteRenderer == null) {
-                Debug.LogError("BBUnity SpriteAnimator: SpriteRenderer has been destroyed. Re-attach a SpriteRenderer component.", this);
+                Game.Log.Error(Channel, "BBUnity SpriteAnimator: SpriteRenderer has been destroyed. Re-attach a SpriteRenderer component.");
             }
         }
 
@@ -159,7 +161,7 @@ namespace BBUnity.Animation2D {
 
         private void CalculateTimePerFrame() {
             if(_framesPerSecond <= 0) {
-                Debug.LogError("BBUnity SpriteAnimator: _framesPerSecond must be greater than 0. Defaulting to 1.", this);
+                Game.Log.Error(Channel, "BBUnity SpriteAnimator: _framesPerSecond must be greater than 0. Defaulting to 1.");
                 _framesPerSecond = 1;
             }
             _timePerFrame = 1.0f / _framesPerSecond;
@@ -250,7 +252,7 @@ namespace BBUnity.Animation2D {
         /// </summary>
         public void ResumeAnimation() {
             if(_frames == null || _frames.Length == 0) {
-                Debug.LogWarning("BBUnity SpriteAnimator: Cannot resume — no frames have been set.", this);
+                Game.Log.Warning(Channel, "BBUnity SpriteAnimator: Cannot resume — no frames have been set.");
                 return;
             }
             _isPlaying = true;
@@ -323,11 +325,11 @@ namespace BBUnity.Animation2D {
 
         private void OnValidate() {
             if(_framesPerSecond <= 0) {
-                Debug.LogWarning("BBUnity SpriteAnimator: Frames Per Second must be greater than 0. Reset to 1.", this);
+                Game.Log.Warning(Channel, "BBUnity SpriteAnimator: Frames Per Second must be greater than 0. Reset to 1.");
                 _framesPerSecond = 1;
             }
             if(_speedMultiplier <= 0) {
-                Debug.LogWarning("BBUnity SpriteAnimator: Speed Multiplier must be greater than 0. Reset to 1.", this);
+                Game.Log.Warning(Channel, "BBUnity SpriteAnimator: Speed Multiplier must be greater than 0. Reset to 1.");
                 _speedMultiplier = 1.0f;
             }
             CalculateTimePerFrame();

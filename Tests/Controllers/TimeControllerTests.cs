@@ -1,7 +1,7 @@
 using UnityEngine;
 using NUnit.Framework;
 
-using BBUnity.Support.Testing;
+using BBUnity.TestSupport;
 
 namespace BBUnity.Controllers.Tests {
     public class TimeControllerTests {
@@ -126,6 +126,29 @@ namespace BBUnity.Controllers.Tests {
 
             Object.DestroyImmediate(_controller.gameObject);
 
+            Assert.AreEqual(1f, Time.timeScale, 0.0001f);
+        }
+
+        [Test]
+        public void Paused_holds_time_at_zero_whatever_the_modifiers_do() {
+            _controller.Paused = true;
+            Assert.AreEqual(0f, Time.timeScale, 0.0001f);
+
+            _controller.RequestTimeScale(2f, 500, cumulative: false);
+            Assert.AreEqual(0f, Time.timeScale, 0.0001f);
+
+            _controller.Paused = false;
+            Assert.AreEqual(2f, Time.timeScale, 0.0001f);
+        }
+
+        [Test]
+        public void Paused_does_not_end_or_extend_the_modifiers_underneath() {
+            _controller.RequestTimeScale(0.5f, 500, cumulative: true);
+            _controller.Paused = true;
+            _controller.Advance(0.6f);
+            _controller.Paused = false;
+
+            Assert.AreEqual(0, _controller.ActiveModifierCount);
             Assert.AreEqual(1f, Time.timeScale, 0.0001f);
         }
     }
