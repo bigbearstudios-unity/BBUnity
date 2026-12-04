@@ -14,7 +14,9 @@ namespace BBUnity.GameFlow {
     /// pressed Play with a Level/combat scene open directly in the Editor), also guarantees
     /// Gameplay's persistent systems (Player, shared UI, ...) exist, so that scene isn't missing
     /// everything it depends on. MainMenu is deliberately skipped in that case — testing a Level
-    /// shouldn't require clicking through a splash screen and main menu first every time.
+    /// shouldn't require clicking through a splash screen and main menu first every time. A scene
+    /// listed in BootSettings.OtherSessionScenes is a session shell of its own, so Gameplay is not
+    /// added to it either.
     ///
     /// Once this controller itself wakes up (i.e. the OnBoot scene is actually running), it
     /// async-loads everything in ScenesToLoad additively — this is the normal path MainMenu gets
@@ -45,7 +47,8 @@ namespace BBUnity.GameFlow {
             string activeSceneName = SceneManager.GetActiveScene().name;
             bool isKnownTierScene = IsScene(settings.OnBootScene, activeSceneName)
                 || IsScene(settings.MainMenuScene, activeSceneName)
-                || IsScene(settings.GameplayScene, activeSceneName);
+                || IsScene(settings.GameplayScene, activeSceneName)
+                || IsOtherSessionScene(settings, activeSceneName);
 
             if (!isKnownTierScene) {
                 EnsureSceneLoadedImmediate(settings.GameplayScene, "Gameplay Scene");
@@ -60,6 +63,13 @@ namespace BBUnity.GameFlow {
             if (settings == null) { return true; }
 
             return IsScene(settings.OnBootScene, SceneManager.GetActiveScene().name);
+        }
+
+        private static bool IsOtherSessionScene(BootSettings settings, string sceneName) {
+            foreach (SceneReference scene in settings.OtherSessionScenes) {
+                if (IsScene(scene, sceneName)) { return true; }
+            }
+            return false;
         }
 
         private static bool IsScene(SceneReference scene, string sceneName) {

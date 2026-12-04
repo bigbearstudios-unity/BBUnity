@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Fixed: dropping through a platform could push the body back up (2026-12-04).** The ground check still saw the platform whose collision was being ignored, most often with the body across two tiles of a tilemap, so the body counted as grounded part-way through it. **Data:** none.
+- **Fixed: a dash that holds its height sank (2026-12-04).** With a dynamic body, physics gravity was added after the movement had set the velocity, so a `Dash` with `Hold Height` still dropped. The platforming body now cancels it while an ability owns the vertical. **Data:** none.
+- **Other session shells (2026-12-04).** `BootSettings.OtherSessionScenes`: entering Play with one of these scenes active no longer also loads the Gameplay scene. **Data:** the game runs `game.debug-shell` to list its debugging shell.
 - **Fixed: migration order (2026-12-03).** Pending migrations ran in text order of their ids, so `6.10` ran before `6.5`. `MigrationIdComparer` compares numbers as numbers and puts the moved-types rewrite first. **Data:** none.
 - **Fixed: attack animation events failed (2026-12-03).** `CombatActionController.PerformAction(action, target, distance)` is now `UseAction`: as an overload of `PerformAction(string)` it stopped Unity calling the animation event. `PooledEffectController.InstantiateEffect(name, position)` is now `InstantiateEffectAt` for the same reason (the in-air attack calls `InstantiateEffect`). **Data:** none.
 - **Tag tests fixed (2026-12-03).** `TagTests` and `EntityQueryTests` could not set the private `_uniqueId` declared on `NamedDefinition`; 32 tests failed. Test code only.

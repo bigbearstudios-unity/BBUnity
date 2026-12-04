@@ -39,6 +39,7 @@ namespace BBUnity.Editor.Architecture.Tests {
             { "Unity.BBUnity.Platformer", 3 },
             { "Unity.BBUnity.Crafting", 4 },
             { "EchoesOfTheGods", 5 },
+            { "EchoesOfTheGods.Debugging", 5 },
         };
 
         // Foundation may not reference these Unity packages either (rule 2).
@@ -201,7 +202,7 @@ namespace BBUnity.Editor.Architecture.Tests {
         [Test]
         public void GameTypesAndPacks_DoNotReferenceRpg() {
             var errors = new List<string>();
-            foreach (Asmdef asm in RuntimeAsmdefs().Where(a => Layers.ContainsKey(a.Name) && Layers[a.Name] >= 3 && a.Name != "EchoesOfTheGods")) {
+            foreach (Asmdef asm in RuntimeAsmdefs().Where(a => Layers.ContainsKey(a.Name) && Layers[a.Name] >= 3 && a.Name != "EchoesOfTheGods" && a.Name != "EchoesOfTheGods.Debugging")) {
                 if (asm.References.Contains(Rpg)) errors.Add(asm.Name);
             }
             Assert.IsEmpty(errors, "Games reference Rpg; game types do not:" + Join(errors));

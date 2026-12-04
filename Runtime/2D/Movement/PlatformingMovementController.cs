@@ -208,6 +208,8 @@ namespace BBUnity.Movement {
 
             MovementNumbers numbers = Modifiers.Apply(Numbers);
             MovementContacts contacts = Probe(numbers);
+            // Physics adds its own gravity after the velocity is set, which an ability holding the height has to cancel.
+            float lift = 0f;
 
             if (ActiveImpulse.IsActive) {
                 _velocity = _motor.StepForced(numbers, contacts, delta, ActiveImpulse.Step(delta));
@@ -224,6 +226,8 @@ namespace BBUnity.Movement {
                     Active = abilities.Step(delta, contacts.Ground, out float endMomentum)
                 };
 
+                if (motorAbilities.Active.OwnsVertical && _rigidbody.bodyType == RigidbodyType2D.Dynamic) { lift = slopeGravity * Time.fixedDeltaTime; }
+
                 _velocity = _motor.Step(numbers, contacts, delta, slopeGravity, Allows(MovementPermissions.Horizontal), Allows(MovementPermissions.Jump), motorAbilities);
 
                 if (_motor.AirJumpedThisStep) { abilities.Spend(jump); }
@@ -233,7 +237,7 @@ namespace BBUnity.Movement {
 
             // The rigidbody moves in global time, so a body running slow or fast is given that share of its velocity.
             float pace = delta / Time.fixedDeltaTime;
-            _rigidbody.linearVelocity = (_velocity + Modifiers.ExtraVelocity) * pace;
+            _rigidbody.linearVelocity = (_velocity + Modifiers.ExtraVelocity) * pace + Vector2.up * lift;
 
             Publish();
         }
@@ -258,6 +262,9 @@ namespace BBUnity.Movement {
             bool ceiling = Physics2D.CapsuleCast(center, _capsuleCollider.size, _capsuleCollider.direction, 0, Vector2.up, skin, GroundLayers);
 
             Physics2D.queriesStartInColliders = previousQueriesStartInColliders;
+
+            // Casts see colliders whose collision with the body is ignored, so a platform being dropped through is discounted here.
+            if (groundPlatformHit && _ignoredPlatformColliders.Contains(groundPlatformHit.collider)) { groundPlatformHit = default; }
 
             var contacts = new MovementContacts { Ground = groundStaticHit || groundPlatformHit, Ceiling = ceiling, GroundNormal = Vector2.up };
             if (groundStaticHit) { contacts.GroundNormal = groundStaticHit.normal; }

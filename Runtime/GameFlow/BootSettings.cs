@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -26,6 +27,13 @@ namespace BBUnity.GameFlow {
 
         [SerializeField]
         private SceneReference _gameplayScene;
+
+        [SerializeField, Tooltip("Session shells besides the Gameplay Scene (a test area with its own Player, say). Entering Play with one of them active does not also load the Gameplay Scene.")]
+        private List<SceneReference> _otherSessionScenes = new List<SceneReference>();
+
+        public IReadOnlyList<SceneReference> OtherSessionScenes {
+            get { return _otherSessionScenes; }
+        }
 
         public SceneReference OnBootScene {
             get { return _onBootScene; }
