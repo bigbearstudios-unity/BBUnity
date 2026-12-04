@@ -38,7 +38,7 @@ namespace BBUnity.Editor.Architecture.Tests {
             { "Unity.BBUnity.Shooter", 3 },
             { "Unity.BBUnity.Platformer", 3 },
             { "Unity.BBUnity.Crafting", 4 },
-            { "VampireEmpire", 5 },
+            { "EchoesOfTheGods", 5 },
         };
 
         // Foundation may not reference these Unity packages either (rule 2).
@@ -201,7 +201,7 @@ namespace BBUnity.Editor.Architecture.Tests {
         [Test]
         public void GameTypesAndPacks_DoNotReferenceRpg() {
             var errors = new List<string>();
-            foreach (Asmdef asm in RuntimeAsmdefs().Where(a => Layers.ContainsKey(a.Name) && Layers[a.Name] >= 3 && a.Name != "VampireEmpire")) {
+            foreach (Asmdef asm in RuntimeAsmdefs().Where(a => Layers.ContainsKey(a.Name) && Layers[a.Name] >= 3 && a.Name != "EchoesOfTheGods")) {
                 if (asm.References.Contains(Rpg)) errors.Add(asm.Name);
             }
             Assert.IsEmpty(errors, "Games reference Rpg; game types do not:" + Join(errors));
@@ -224,7 +224,7 @@ namespace BBUnity.Editor.Architecture.Tests {
         [Test]
         public void OnlyTheGame_ReferencesVendorAssemblies() {
             var errors = new List<string>();
-            foreach (Asmdef asm in RuntimeAsmdefs().Where(a => a.Name != "VampireEmpire")) {
+            foreach (Asmdef asm in RuntimeAsmdefs().Where(a => a.Name != "EchoesOfTheGods")) {
                 errors.AddRange(asm.References.Where(IsVendor).Select(r => asm.Name + " -> " + r));
             }
             Assert.IsEmpty(errors, "Nothing but the game and the tests references a vendor assembly:" + Join(errors));
