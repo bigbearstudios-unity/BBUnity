@@ -130,12 +130,13 @@ namespace BBUnity.Platformer.Generation.Tests {
         [Test]
         public void Reachability_OneWayPlatformCatchesThePlayerFromAbove() {
             GridLayer layer = CreateFloor();
-            layer.Fill(new RectInt(10, 3, 4, 1), _platform);
+            // Two cells up, which a plain jump (2.84) reaches.
+            layer.Fill(new RectInt(10, 2, 4, 1), _platform);
             var reachability = new PlatformerReachability(layer, PlatformerMovementProfile.Default);
 
             HashSet<Vector2Int> reached = reachability.ReachableFrom(new[] { new Vector2Int(2, 1) });
 
-            Assert.IsTrue(reached.Contains(new Vector2Int(11, 4)));
+            Assert.IsTrue(reached.Contains(new Vector2Int(11, 3)));
         }
 
         [Test]

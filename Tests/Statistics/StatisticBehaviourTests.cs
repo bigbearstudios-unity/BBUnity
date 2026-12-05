@@ -150,13 +150,15 @@ namespace BBUnity.Statistics.Tests {
             var strength = Value("Strength");
             var mana = Resource("Mana", 100f, new Regenerating(new RegenerationEffector(1f, 1f)));
             using (var game = TestGame.Create()) {
+                // The session\'s own services tick in this phase too.
+                var idle = game.Session.Ticks.ActiveCount(TickPhase.Late);
                 var plain = Model(game, strength);
                 Assert.That(plain.Statistics.NeedsTick, Is.False);
-                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(0));
+                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(idle));
 
                 var regenerating = Model(game, mana);
                 Assert.That(regenerating.Statistics.NeedsTick, Is.True);
-                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(1));
+                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(idle + 1));
             }
         }
 
@@ -164,16 +166,18 @@ namespace BBUnity.Statistics.Tests {
         public void A_timed_modifier_wakes_the_tick_and_lets_it_sleep_again_when_it_expires() {
             var strength = Value("Strength", 10f);
             using (var game = TestGame.Create()) {
+                // The session\'s own services tick in this phase too.
+                var idle = game.Session.Ticks.ActiveCount(TickPhase.Late);
                 var model = Model(game, strength);
-                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(0));
+                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(idle));
 
                 model.Statistics.AddModifier(StatisticTarget.Of(strength), new StatisticModifier(ModifierOperation.Flat, 5f, Source("potion"), 1f));
-                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(1));
+                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(idle + 1));
                 Assert.That(model.Statistics.Get(strength).Value, Is.EqualTo(15f));
 
                 game.Advance(1.2f);
                 Assert.That(model.Statistics.Get(strength).Value, Is.EqualTo(10f));
-                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(0));
+                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(idle));
             }
         }
 
@@ -181,11 +185,13 @@ namespace BBUnity.Statistics.Tests {
         public void A_timed_modifier_added_straight_to_a_statistic_also_wakes_the_tick() {
             var strength = Value("Strength", 10f);
             using (var game = TestGame.Create()) {
+                // The session\'s own services tick in this phase too.
+                var idle = game.Session.Ticks.ActiveCount(TickPhase.Late);
                 var model = Model(game, strength);
 
                 model.Statistics.Get(strength).AddModifier(new StatisticModifier(ModifierOperation.Flat, 5f, Source("potion"), 1f));
 
-                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(1));
+                Assert.That(game.Session.Ticks.ActiveCount(TickPhase.Late), Is.EqualTo(idle + 1));
             }
         }
 
@@ -357,7 +363,7 @@ namespace BBUnity.Statistics.Tests {
 
         [Test]
         public void A_sliding_window_counts_changes_that_straddle_where_a_fixed_one_would_have_closed() {
-            // 40 at 0s, 40 at 1.5s, 40 at 2.1s: the fixed window closes at 2s and forgets; the sliding one still holds the 1.5s and 2.1s hits.
+            // 20 at 0s, 60 at 1.5s, 60 at 2.1s: the fixed window closes at 2s and forgets; the sliding one still holds the 1.5s and 2.1s hits.
             foreach (var window in new[] { AccumulationWindow.Fixed, AccumulationWindow.Sliding }) {
                 var poise = Resource("Poise", 1000f, new StatisticThresholds(new StatisticThreshold("Flinched",
                     new AccumulatedChange(100f, 2f, StatisticChangeKinds.Damage, window))));
@@ -367,11 +373,11 @@ namespace BBUnity.Statistics.Tests {
                     var fired = 0;
                     model.Statistics.ThresholdReached += e => fired++;
 
-                    resource.Damage(40f);
+                    resource.Damage(20f);
                     game.Advance(1.5f);
-                    resource.Damage(40f);
+                    resource.Damage(60f);
                     game.Advance(0.6f);
-                    resource.Damage(40f);
+                    resource.Damage(60f);
 
                     Assert.That(fired, Is.EqualTo(window == AccumulationWindow.Sliding ? 1 : 0), window.ToString());
                 }

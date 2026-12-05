@@ -36,7 +36,8 @@ namespace BBUnity.Combat {
             _events = events;
 
             var lifetime = session.Lifetime;
-            events.Subscribe<HitResolved>(lifetime, OnHit);
+            // Before the combat log counts the hit, so a hit that starts a fight is part of that fight.
+            events.Subscribe<HitResolved>(lifetime, OnHit, -1);
             events.Subscribe<EntityDied>(lifetime, OnDied);
             events.Subscribe<TagAdded>(lifetime, OnTagAdded);
             events.Subscribe<TagRemoved>(lifetime, OnTagRemoved);
@@ -82,6 +83,7 @@ namespace BBUnity.Combat {
         }
 
         private void Hold(EntityModel entity, UniqueId opponent, double until) {
+            if (!entity.Tags.Has(_tag)) _session.CombatLog?.BeginEncounter(entity.Id);
             entity.Tags.Add(_tag, opponent);
             _expiry[(entity.Id, opponent)] = until;
         }

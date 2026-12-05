@@ -61,7 +61,7 @@ namespace BBUnity.Statistics.Tests {
 
                 game.Advance(2.05f);
 
-                Assert.That(model.Statistics.Get(health).Current, Is.EqualTo(79.5f).Within(0.01f));
+                Assert.That(model.Statistics.Get(health).Current, Is.EqualTo(79.4f).Within(0.01f), "103 ticks of 0.02 cover 2.05 seconds");
             }
         }
 

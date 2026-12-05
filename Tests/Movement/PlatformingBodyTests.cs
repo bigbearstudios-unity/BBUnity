@@ -57,6 +57,30 @@ namespace BBUnity.Movement.Tests {
         }
 
         [UnityTest]
+        public IEnumerator OnlyAPlatformOffersADrop() {
+            _platform = new GameObject("Floor");
+            _platform.transform.position = new Vector3(700f, 499.5f, 0f);
+            _platform.AddComponent<BoxCollider2D>().size = new Vector2(4f, 1f);
+            _collision = ScriptableObject.CreateInstance<CollisionProfileDefinition>();
+
+            _body = new GameObject("Body");
+            _body.transform.position = new Vector3(700f, 501.2f, 0f);
+            _body.AddComponent<CapsuleCollider2D>().size = new Vector2(0.7f, 1.5f);
+            var movement = _body.AddComponent<PlatformingMovementController>();
+            movement.CollisionProfile = _collision;
+
+            // The same floor, first as a one-way platform and then as solid ground.
+            _collision.Configure(0, 1 << 0, 0.05f);
+            for (var i = 0; i < 50; i++) yield return new WaitForFixedUpdate();
+            Assert.IsTrue(movement.CanDropThroughPlatform, "On a platform.");
+
+            _collision.Configure(1 << 0, 0, 0.05f);
+            yield return new WaitForFixedUpdate();
+            Assert.IsTrue(movement.State.IsGrounded);
+            Assert.IsFalse(movement.CanDropThroughPlatform, "On solid ground.");
+        }
+
+        [UnityTest]
         public IEnumerator ADashThatHoldsItsHeightDoesNotSink() {
             var dash = new Dash(10f, 10f, 0f, holdHeight: true);
             _profile = ScriptableObject.CreateInstance<MovementProfileDefinition>();

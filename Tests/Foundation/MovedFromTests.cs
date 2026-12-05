@@ -11,7 +11,7 @@ namespace BBUnity.Tests {
         [BBUnityMovedFrom("Old.Space", "Old.Assembly", "OldProbe")]
         public class RenamedProbe : IMovedProbe { }
 
-        [BBUnityMovedFrom(null, null, "FirstName")]
+        [BBUnityMovedFrom(null, null, "MovedFromTests/FirstName")]
         [BBUnityMovedFrom("Other.Space", null, null)]
         public class MovedTwiceProbe : IMovedProbe { }
 

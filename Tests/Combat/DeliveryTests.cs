@@ -353,7 +353,8 @@ namespace BBUnity.Combat.Tests {
         [Test]
         public void A_homing_flight_turns_toward_its_point_by_at_most_its_turn_rate_and_keeps_its_speed() {
             var homing = new HomingSettings(90f);
-            var seeker = new FixedSeeker { Point = new Vector2(0f, 20f) };
+            // Far enough away that flying toward it does not change its direction from the flight.
+            var seeker = new FixedSeeker { Point = new Vector2(0f, 2000f) };
             var flight = new ProjectileFlight(Definition(speed: 10f, more: ("_homing", homing)), Vector2.zero, Vector2.right) { Seeker = seeker };
             var contacts = new Contacts();
 
@@ -460,12 +461,14 @@ namespace BBUnity.Combat.Tests {
             var arrow = Arrow(("_count", 3), ("_spreadDegrees", 20f));
             var attacker = Attacker(Action(new ProjectileDelivery(arrow)), new Vector2(0f, 0f));
 
+            // Bodies an earlier test's pool has not finished destroying are still in the scene.
+            var earlier = new HashSet<TestProjectileBody>(Object.FindObjectsByType<TestProjectileBody>(FindObjectsSortMode.None));
             Fire(attacker);
 
             Assert.That(InFlight(), Is.EqualTo(3));
             var headings = new List<float>();
             foreach (var body in Object.FindObjectsByType<TestProjectileBody>(FindObjectsSortMode.None)) {
-                if (body.IsFlying) headings.Add(Mathf.Atan2(body.Flight.Heading.y, body.Flight.Heading.x) * Mathf.Rad2Deg);
+                if (body.IsFlying && !earlier.Contains(body)) headings.Add(Mathf.Atan2(body.Flight.Heading.y, body.Flight.Heading.x) * Mathf.Rad2Deg);
             }
             headings.Sort();
             Assert.That(headings[0], Is.EqualTo(-10f).Within(0.01f));

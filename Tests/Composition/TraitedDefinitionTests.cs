@@ -209,7 +209,7 @@ namespace BBUnity.Composition.Tests {
         // ---- the name ----
 
         private static void SetField(object target, string field, object value) {
-            typeof(TraitedDefinition).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+            typeof(NamedDefinition).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
         }
 
         [Test]

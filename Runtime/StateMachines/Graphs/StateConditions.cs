@@ -9,6 +9,9 @@ namespace BBUnity.StateMachines.Graphs {
     [Serializable]
     public sealed class TimeInState : Condition {
 
+        // Tick lengths add up slightly short (five of 0.02 are just under 0.1), which would cost one extra tick.
+        private const float Tolerance = 0.0001f;
+
         [SerializeField, Min(0f)] private float _seconds = 0.5f;
 
         public TimeInState() { }
@@ -17,7 +20,7 @@ namespace BBUnity.StateMachines.Graphs {
 
         public override ConditionResult Evaluate(ConditionContext context) {
             var state = (context as StateConditionContext)?.State;
-            return state != null && state.TimeInState >= _seconds ? ConditionResult.Pass : ConditionResult.Fail();
+            return state != null && state.TimeInState >= _seconds - Tolerance ? ConditionResult.Pass : ConditionResult.Fail();
         }
     }
 

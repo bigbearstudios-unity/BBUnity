@@ -108,10 +108,12 @@ namespace BBUnity.Combat {
         /// <summary>Takes the hit. Returns what it did (an intercepted hit gives <see cref="DamageResult.Intercepted"/> and no entries).</summary>
         public DamageResult Receive(in HitInfo hit) {
             for (var i = 0; i < _interceptors.Count; i++) {
-                if (!_interceptors[i].Interceptor.TryIntercept(hit)) continue;
+                // Held here because taking its last charge removes the interceptor from the list.
+                var interceptor = _interceptors[i].Interceptor;
+                if (!interceptor.TryIntercept(hit)) continue;
                 HitIntercepted?.Invoke(hit);
                 if (_events != null) _events.Publish(new HitBlocked(_owner, hit.Attacker.Id));
-                var blocked = new DamageResult { Intercepted = true, InterceptedBy = _interceptors[i].Interceptor.GetType().Name };
+                var blocked = new DamageResult { Intercepted = true, InterceptedBy = interceptor.GetType().Name };
                 if (_events != null) _events.Publish(new HitResolved(_owner, hit.Attacker.Id, hit, blocked));
                 return blocked;
             }

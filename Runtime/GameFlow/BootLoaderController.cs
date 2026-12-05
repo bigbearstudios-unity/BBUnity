@@ -17,6 +17,7 @@ namespace BBUnity.GameFlow {
     /// shouldn't require clicking through a splash screen and main menu first every time. A scene
     /// listed in BootSettings.OtherSessionScenes is a session shell of its own, so Gameplay is not
     /// added to it either.
+    /// Nothing is loaded when the Unity Test Runner starts Play, so tests build their own world.
     ///
     /// Once this controller itself wakes up (i.e. the OnBoot scene is actually running), it
     /// async-loads everything in ScenesToLoad additively — this is the normal path MainMenu gets
@@ -31,11 +32,16 @@ namespace BBUnity.GameFlow {
 
         private const string BootSettingsResourcePath = "BootSettings";
 
+        // Unity's PlayMode test runner starts in a temporary scene with this prefix.
+        private const string TestRunnerScenePrefix = "InitTestScene";
+
         [SerializeField, Tooltip("Scenes async-loaded (additively) as soon as this controller wakes up — MainMenu belongs here.")]
         private List<SceneReference> _scenesToLoad = new List<SceneReference>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EnsureLoaded() {
+            if (SceneManager.GetActiveScene().name.StartsWith(TestRunnerScenePrefix, System.StringComparison.Ordinal)) { return; }
+
             BootSettings settings = Resources.Load<BootSettings>(BootSettingsResourcePath);
             if (settings == null) {
                 Game.Log.Error(Channel, "BootLoaderController: no BootSettings asset found — create one at 'Resources/{0}.asset'.", BootSettingsResourcePath);

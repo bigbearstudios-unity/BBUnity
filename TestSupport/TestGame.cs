@@ -90,12 +90,21 @@ namespace BBUnity.TestSupport {
             for (var i = 0; i < count; i++) Session.Ticks.RunFrame();
         }
 
-        /// <summary>Runs the fixed ticks that cover this many seconds of game time, one frame per tick.</summary>
+        /// <summary>
+        /// Runs the fixed ticks that cover this many seconds, one frame per tick. Each of those frames lasts as long as a
+        /// tick, so game time and the ticks stay together. A frame delta of zero (a pause) is left as it is.
+        /// </summary>
         public void Advance(float seconds) {
             var ticks = (int)Math.Ceiling(seconds / ClockSource.FixedDelta);
-            for (var i = 0; i < ticks; i++) {
-                Session.Ticks.RunFrame();
-                Session.Ticks.RunFixedTick();
+            var frameDelta = ClockSource.FrameDelta;
+            if (frameDelta > 0f) ClockSource.FrameDelta = ClockSource.FixedDelta;
+            try {
+                for (var i = 0; i < ticks; i++) {
+                    Session.Ticks.RunFrame();
+                    Session.Ticks.RunFixedTick();
+                }
+            } finally {
+                ClockSource.FrameDelta = frameDelta;
             }
         }
 

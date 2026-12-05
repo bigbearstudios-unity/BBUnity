@@ -13,29 +13,32 @@ namespace BBUnity.TestSupport.Tests {
 
         [Test]
         public void CreateGameObject_ShouldReturnANonNullGameObject() {
+            GameObject obj = null;
             UnityAssert.ChangeInSceneRootObjects(1, () => {
-                GameObject obj = TestUtilities.CreateGameObject();
+                obj = TestUtilities.CreateGameObject();
                 Assert.NotNull(obj);
-                GameObject.DestroyImmediate(obj);
             });
+            GameObject.DestroyImmediate(obj);
         }
 
         [Test]
         public void CreateGameObject_WithName_ShouldReturnAGameObjectWithTheGivenName() {
+            GameObject obj = null;
             UnityAssert.ChangeInSceneRootObjects(1, () => {
-                GameObject obj = TestUtilities.CreateGameObject(name: "Test Object");
+                obj = TestUtilities.CreateGameObject(name: "Test Object");
                 Assert.AreEqual("Test Object", obj.name);
-                GameObject.DestroyImmediate(obj);
             });
+            GameObject.DestroyImmediate(obj);
         }
 
         [Test]
         public void CreateGameObject_WithComponents_ShouldReturnAGameObjectWithTheGivenComponents() {
+            GameObject obj = null;
             UnityAssert.ChangeInSceneRootObjects(1, () => {
-                GameObject obj = TestUtilities.CreateGameObject(components: new[] { typeof(Camera) });
+                obj = TestUtilities.CreateGameObject(components: new[] { typeof(Camera) });
                 Assert.NotNull(obj.GetComponent<Camera>());
-                GameObject.DestroyImmediate(obj);
             });
+            GameObject.DestroyImmediate(obj);
         }
 
         [Test]
@@ -52,20 +55,22 @@ namespace BBUnity.TestSupport.Tests {
 
         [Test]
         public void CreateGameObjectGeneric_ShouldReturnTheRequestedComponent() {
+            Camera camera = null;
             UnityAssert.ChangeInSceneRootObjects(1, () => {
-                Camera camera = TestUtilities.CreateGameObject<Camera>();
+                camera = TestUtilities.CreateGameObject<Camera>();
                 Assert.NotNull(camera);
-                GameObject.DestroyImmediate(camera.gameObject);
             });
+            GameObject.DestroyImmediate(camera.gameObject);
         }
 
         [Test]
         public void CreateGameObjectGeneric_WithName_ShouldReturnComponentOnNamedGameObject() {
+            Camera camera = null;
             UnityAssert.ChangeInSceneRootObjects(1, () => {
-                Camera camera = TestUtilities.CreateGameObject<Camera>(name: "Camera Object");
+                camera = TestUtilities.CreateGameObject<Camera>(name: "Camera Object");
                 Assert.AreEqual("Camera Object", camera.gameObject.name);
-                GameObject.DestroyImmediate(camera.gameObject);
             });
+            GameObject.DestroyImmediate(camera.gameObject);
         }
 
         /*

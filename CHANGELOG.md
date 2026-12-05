@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Fixes from the first full PlayMode run (2026-12-04).** `GameObjectFactory.AddOrGetComponent` now adds a missing component in the editor. An interceptor's last charge no longer throws in `DamageReceiver`. The hit that starts a fight now counts towards that encounter in the `CombatLog`. The `TimeInState` condition no longer takes an extra tick through rounding. `TestGame.Advance` keeps game time in step with the ticks (it ran at 5/6). The boot loader loads nothing when the Unity Test Runner starts Play. Out-of-date tests were corrected. **Data:** none.
+- **`PlatformingMovementController.CanDropThroughPlatform` (2026-12-04).** True when only one-way platforms hold the body up, so a "down and jump" on solid ground can be a jump. **Data:** none.
 - **Fixed: dropping through a platform could push the body back up (2026-12-04).** The ground check still saw the platform whose collision was being ignored, most often with the body across two tiles of a tilemap, so the body counted as grounded part-way through it. **Data:** none.
 - **Fixed: a dash that holds its height sank (2026-12-04).** With a dynamic body, physics gravity was added after the movement had set the velocity, so a `Dash` with `Hold Height` still dropped. The platforming body now cancels it while an ability owns the vertical. **Data:** none.
 - **Other session shells (2026-12-04).** `BootSettings.OtherSessionScenes`: entering Play with one of these scenes active no longer also loads the Gameplay scene. **Data:** the game runs `game.debug-shell` to list its debugging shell.

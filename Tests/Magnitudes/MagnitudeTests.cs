@@ -190,9 +190,10 @@ namespace BBUnity.Magnitudes.Tests {
             };
 
             foreach (var pair in expected) {
-                var moved = (BBUnityMovedFromAttribute)Attribute.GetCustomAttribute(pair.Key, typeof(BBUnityMovedFromAttribute));
+                // A type that has moved more than once carries one attribute per former home.
+                var moves = (BBUnityMovedFromAttribute[])Attribute.GetCustomAttributes(pair.Key, typeof(BBUnityMovedFromAttribute));
+                var moved = Array.Find(moves, move => move.OldName == pair.Value);
                 Assert.That(moved, Is.Not.Null, pair.Key.Name);
-                Assert.That(moved.OldName, Is.EqualTo(pair.Value), pair.Key.Name);
                 Assert.That(moved.OldNamespace, Is.Null, "the namespace did not change");
             }
         }

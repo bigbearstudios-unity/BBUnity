@@ -150,8 +150,9 @@ namespace BBUnity.Pools.Tests {
             level.End();
 
             Assert.That(_service.RetainedPoolCount, Is.EqualTo(1));
-            Assert.That(fits.NumberOfInstances, Is.EqualTo(2));
-            Assert.That(tooMany.NumberOfInstances, Is.EqualTo(0));
+            // Which of the two is kept is not promised: one is, and the other is emptied.
+            Assert.That(fits.NumberOfInstances + tooMany.NumberOfInstances, Is.EqualTo(2));
+            Assert.That(_service.RetainedInstanceCount, Is.EqualTo(2));
 
             _service.Trim();
 

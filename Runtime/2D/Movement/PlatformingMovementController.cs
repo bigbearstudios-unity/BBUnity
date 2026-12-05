@@ -44,6 +44,7 @@ namespace BBUnity.Movement {
 
         private bool _togglingPlatformCollisions = false;
         private readonly List<Collider2D> _ignoredPlatformColliders = new List<Collider2D>();
+        private bool _standingOnPlatformOnly;
 
         public MovementState State {
             get { return _motor.State; }
@@ -143,6 +144,14 @@ namespace BBUnity.Movement {
             _motor.ClearHorizontalInput();
             _rigidbody.linearVelocity = Vector3.zero;
             _rigidbody.angularVelocity = 0.0f;
+        }
+
+        /// <summary>
+        /// True when only one-way platforms hold the body up, so dropping through would take it somewhere. False on solid ground and in
+        /// the air: whatever asks for a drop can then treat the press as something else.
+        /// </summary>
+        public bool CanDropThroughPlatform {
+            get { return _standingOnPlatformOnly; }
         }
 
         public void TogglePlatformCollision(int toggleBackAfter = 400) {
@@ -265,6 +274,8 @@ namespace BBUnity.Movement {
 
             // Casts see colliders whose collision with the body is ignored, so a platform being dropped through is discounted here.
             if (groundPlatformHit && _ignoredPlatformColliders.Contains(groundPlatformHit.collider)) { groundPlatformHit = default; }
+
+            _standingOnPlatformOnly = groundPlatformHit && !groundStaticHit;
 
             var contacts = new MovementContacts { Ground = groundStaticHit || groundPlatformHit, Ceiling = ceiling, GroundNormal = Vector2.up };
             if (groundStaticHit) { contacts.GroundNormal = groundStaticHit.normal; }

@@ -93,8 +93,9 @@ namespace BBUnity.Tests {
             TypeIndex.Register(typeof(IProbe), typeof(ProbeA), typeof(PrivateConstructorProbe));
             List<IProbe> all = TypeIndex.CreateAll<IProbe>();
             Assert.AreEqual(2, all.Count);
-            Assert.IsInstanceOf<ProbeA>(all[0]);
-            Assert.IsInstanceOf<PrivateConstructorProbe>(all[1]);
+            // The index is in full-name order.
+            Assert.IsInstanceOf<PrivateConstructorProbe>(all[0]);
+            Assert.IsInstanceOf<ProbeA>(all[1]);
         }
 
         [Test]

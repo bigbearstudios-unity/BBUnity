@@ -27,6 +27,7 @@ namespace BBUnity.Combat.Log {
             public readonly CombatCounters[] ByScope = new CombatCounters[3] { new CombatCounters(), new CombatCounters(), new CombatCounters() };
             public int Combo;
             public double LastLanded;
+            public bool EncounterBegun;
         }
 
         private readonly GameSession _session;
@@ -227,10 +228,22 @@ namespace BBUnity.Combat.Log {
             Write(new CombatLogEntry(Now, CombatLogKind.Knockback, e.Source, e.Target, default, e.Displacement.magnitude, 0f, 0f, 0f));
         }
 
-        // A new fight starts: the encounter numbers of whoever it started for begin again.
+        // A hit is about to put the entity in combat. Its numbers begin again now, ahead of the CombatStarted event, which
+        // is delivered only after the hit has been counted.
+        internal void BeginEncounter(UniqueId entity) {
+            Tracked tracked;
+            if (!_tracked.TryGetValue(entity, out tracked)) return;
+            tracked.ByScope[(int)CombatScope.Encounter].Reset();
+            tracked.EncounterBegun = true;
+        }
+
+        // A new fight starts: the encounter numbers of whoever it started for begin again, unless the hit that started it
+        // has already done that.
         private void OnCombatStarted(CombatStarted e) {
             Tracked tracked;
-            if (_tracked.TryGetValue(e.Entity, out tracked)) tracked.ByScope[(int)CombatScope.Encounter].Reset();
+            if (!_tracked.TryGetValue(e.Entity, out tracked)) return;
+            if (tracked.EncounterBegun) tracked.EncounterBegun = false;
+            else tracked.ByScope[(int)CombatScope.Encounter].Reset();
         }
 
         // ---- helpers ----

@@ -32,7 +32,8 @@ namespace BBUnity.Utilities {
 
         public static T AddOrGetComponent<T>(GameObject obj) where T : Component {
             if (obj == null) throw new ArgumentNullException(nameof(obj), "BBUnity GameObjectFactory.AddOrGetComponent: 'obj' must not be null.");
-            return obj.GetComponent<T>() ?? obj.AddComponent<T>();
+            // Not "??": a missing component is a fake null in the editor, which "??" treats as present.
+            return obj.TryGetComponent(out T component) ? component : obj.AddComponent<T>();
         }
     }
 }
